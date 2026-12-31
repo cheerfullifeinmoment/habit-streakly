@@ -14,12 +14,50 @@ const ICONS = new Set([
   "music",
   "code",
   "bike",
+  "apple",
+  "bath",
+  "bed",
+  "brain",
+  "brush",
+  "camera",
+  "feather",
+  "flame",
+  "glass-water",
+  "guitar",
+  "languages",
+  "leaf",
+  "medal",
+  "notebook",
+  "palette",
+  "pill",
+  "plane",
+  "smile",
+  "sparkles",
+  "timer",
+  "trophy",
+  "wallet",
+  "activity",
+  "book-heart",
 ]);
-const COLORS = new Set(["persimmon", "ochre", "moss", "teal", "indigo", "plum"]);
+const COLORS = new Set([
+  "persimmon",
+  "ochre",
+  "moss",
+  "teal",
+  "indigo",
+  "plum",
+  "rose",
+  "amber",
+  "pine",
+  "sky",
+  "violet",
+  "slate",
+]);
 const HABIT_STATUSES = new Set(["active", "archived"]);
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MIN_NAME_LENGTH = 1;
 const MAX_NAME_LENGTH = 30;
+const MAX_NOTES_LENGTH = 500;
 
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -87,6 +125,10 @@ function validateHabits(habits) {
     if (typeof habit.name !== "string") return null;
     const nameLength = trimmedNameLength(habit.name);
     if (nameLength < MIN_NAME_LENGTH || nameLength > MAX_NAME_LENGTH) return null;
+    if (habit.notes !== undefined) {
+      if (typeof habit.notes !== "string") return null;
+      if (Array.from(habit.notes.trim()).length > MAX_NOTES_LENGTH) return null;
+    }
     if (typeof habit.icon !== "string" || !ICONS.has(habit.icon)) return null;
     if (typeof habit.color !== "string" || !COLORS.has(habit.color)) return null;
     if (!isValidSchedule(habit.schedule)) return null;

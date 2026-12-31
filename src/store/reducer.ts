@@ -6,8 +6,10 @@ import {
   cloneSchedule,
   isScheduleValid,
   normalizeHabitName,
+  normalizeHabitNotes,
   validateHabitName,
   validateHabitDraft,
+  validateHabitNotes,
 } from "../domain/rules";
 import type {
   CheckIn,
@@ -42,15 +44,18 @@ function nowIso(): string {
 export function reducer(state: PersistedState, action: HabitAction): PersistedState {
   switch (action.type) {
     case "ADD_HABIT": {
-      const { name, icon, color, schedule, today, startDate } = action.payload;
+      const { name, notes, icon, color, schedule, today, startDate } = action.payload;
       if (!isValidDateString(today)) return state;
       const effectiveStartDate = startDate ?? today;
       // New habits can start today or on a future local day, never in the past.
       if (!isValidDateString(effectiveStartDate) || effectiveStartDate < today) return state;
       if (!validateHabitDraft({ name, icon, color, schedule })) return state;
+      if (validateHabitNotes(notes) !== null) return state;
+      const normalizedNotes = normalizeHabitNotes(notes);
       const habit: Habit = {
         id: createId(),
         name: normalizeHabitName(name),
+        ...(normalizedNotes ? { notes: normalizedNotes } : {}),
         icon,
         color,
         schedule: cloneSchedule(schedule),
@@ -68,6 +73,7 @@ export function reducer(state: PersistedState, action: HabitAction): PersistedSt
       if (!exists) return state;
 
       if (patch.name !== undefined && validateHabitName(patch.name) !== null) return state;
+      if (patch.notes !== undefined && validateHabitNotes(patch.notes) !== null) return state;
       if (patch.icon !== undefined && !isHabitIcon(patch.icon)) return state;
       if (patch.color !== undefined && !isHabitColor(patch.color)) return state;
       if (patch.schedule !== undefined && !isScheduleValid(patch.schedule)) return state;
@@ -78,6 +84,11 @@ export function reducer(state: PersistedState, action: HabitAction): PersistedSt
           if (habit.id !== id) return habit;
           const updated: Habit = { ...habit };
           if (patch.name !== undefined) updated.name = normalizeHabitName(patch.name);
+          if (patch.notes !== undefined) {
+            const normalizedNotes = normalizeHabitNotes(patch.notes);
+            if (normalizedNotes) updated.notes = normalizedNotes;
+            else delete updated.notes;
+          }
           if (patch.icon !== undefined) updated.icon = patch.icon;
           if (patch.color !== undefined) updated.color = patch.color;
           // Period rules are locked while any check-in exists.

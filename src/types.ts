@@ -2,7 +2,19 @@ export type Language = "en" | "zh";
 
 export type Theme = "light" | "dark" | "system";
 
-export type HabitColor = "persimmon" | "ochre" | "moss" | "teal" | "indigo" | "plum";
+export type HabitColor =
+  | "persimmon"
+  | "ochre"
+  | "moss"
+  | "teal"
+  | "indigo"
+  | "plum"
+  | "rose"
+  | "amber"
+  | "pine"
+  | "sky"
+  | "violet"
+  | "slate";
 
 export type HabitIcon =
   | "book-open"
@@ -17,7 +29,31 @@ export type HabitIcon =
   | "coffee"
   | "music"
   | "code"
-  | "bike";
+  | "bike"
+  | "apple"
+  | "bath"
+  | "bed"
+  | "brain"
+  | "brush"
+  | "camera"
+  | "feather"
+  | "flame"
+  | "glass-water"
+  | "guitar"
+  | "languages"
+  | "leaf"
+  | "medal"
+  | "notebook"
+  | "palette"
+  | "pill"
+  | "plane"
+  | "smile"
+  | "sparkles"
+  | "timer"
+  | "trophy"
+  | "wallet"
+  | "activity"
+  | "book-heart";
 
 export type Schedule =
   | { type: "daily" }
@@ -31,6 +67,8 @@ export type HabitStatus = "active" | "archived";
 export interface Habit {
   id: string;
   name: string;
+  /** Optional personal notes. */
+  notes?: string;
   icon: HabitIcon;
   color: HabitColor;
   schedule: Schedule;
@@ -64,6 +102,7 @@ export interface PersistedState {
 
 export interface HabitDraft {
   name: string;
+  notes?: string;
   icon: HabitIcon;
   color: HabitColor;
   schedule: Schedule;
@@ -73,6 +112,8 @@ export interface HabitDraft {
 
 export interface HabitPatch {
   name?: string;
+  /** Empty string clears the notes. */
+  notes?: string;
   icon?: HabitIcon;
   color?: HabitColor;
   schedule?: Schedule;

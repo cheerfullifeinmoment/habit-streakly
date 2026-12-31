@@ -75,7 +75,13 @@ function AppShell() {
         type: "UPDATE_HABIT",
         payload: {
           id: habit.id,
-          patch: { name: draft.name, icon: draft.icon, color: draft.color, schedule: draft.schedule },
+          patch: {
+            name: draft.name,
+            notes: draft.notes ?? "",
+            icon: draft.icon,
+            color: draft.color,
+            schedule: draft.schedule,
+          },
         },
       });
       setAnnouncement(t("announce.habitUpdated", { name: draft.name }));

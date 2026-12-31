@@ -22,8 +22,46 @@ const ICONS = new Set([
   "music",
   "code",
   "bike",
+  "apple",
+  "bath",
+  "bed",
+  "brain",
+  "brush",
+  "camera",
+  "feather",
+  "flame",
+  "glass-water",
+  "guitar",
+  "languages",
+  "leaf",
+  "medal",
+  "notebook",
+  "palette",
+  "pill",
+  "plane",
+  "smile",
+  "sparkles",
+  "timer",
+  "trophy",
+  "wallet",
+  "activity",
+  "book-heart",
 ]);
-const COLORS = new Set(["persimmon", "ochre", "moss", "teal", "indigo", "plum"]);
+const COLORS = new Set([
+  "persimmon",
+  "ochre",
+  "moss",
+  "teal",
+  "indigo",
+  "plum",
+  "rose",
+  "amber",
+  "pine",
+  "sky",
+  "violet",
+  "slate",
+]);
+const HABIT_NOTES_MAX = 500;
 const LANGUAGES = new Set(["en", "zh"]);
 const THEMES = new Set(["light", "dark", "system"]);
 
@@ -82,6 +120,10 @@ export function validateState(value: unknown): value is PersistedState {
     if (typeof habit.name !== "string") return false;
     const trimmed = habit.name.trim();
     if (characterLength(trimmed) < 1 || characterLength(trimmed) > 30) return false;
+    if (habit.notes !== undefined) {
+      if (typeof habit.notes !== "string") return false;
+      if (characterLength(habit.notes.trim()) > HABIT_NOTES_MAX) return false;
+    }
     if (typeof habit.icon !== "string" || !ICONS.has(habit.icon)) return false;
     if (typeof habit.color !== "string" || !COLORS.has(habit.color)) return false;
     if (!isValidSchedule(habit.schedule)) return false;

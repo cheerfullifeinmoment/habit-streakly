@@ -54,11 +54,16 @@ function normalizeHabit(raw: unknown): Habit | null {
   if (!isValidDateString(startDate)) return null;
   if (status !== "active" && status !== "archived") return null;
   if (typeof createdAt !== "string" || !createdAt) return null;
+  const notes =
+    typeof raw.notes === "string" && Array.from(raw.notes.trim()).length > 0 && Array.from(raw.notes.trim()).length <= 500
+      ? raw.notes.trim()
+      : undefined;
   if (status === "archived") {
     if (!isValidDateString(raw.archivedOn) || raw.archivedOn < startDate) return null;
     return {
       id,
       name: trimmed,
+      ...(notes ? { notes } : {}),
       icon: icon as HabitIcon,
       color: color as HabitColor,
       schedule: normalizedSchedule,
@@ -72,6 +77,7 @@ function normalizeHabit(raw: unknown): Habit | null {
   return {
     id,
     name: trimmed,
+    ...(notes ? { notes } : {}),
     icon: icon as HabitIcon,
     color: color as HabitColor,
     schedule: normalizedSchedule,
@@ -166,9 +172,19 @@ export function parseImport(raw: unknown): ImportResult {
     state: {
       version: 1,
       habits: raw.habits.map((habit) => ({
-        ...habit,
-        name: habit.name.trim(),
-        schedule: { ...habit.schedule } as Schedule,
+        ...(() => {
+          const next: Habit = {
+            ...habit,
+            name: habit.name.trim(),
+            schedule: { ...habit.schedule } as Schedule,
+          };
+          if (typeof habit.notes === "string") {
+            const trimmedNotes = habit.notes.trim();
+            if (trimmedNotes) next.notes = trimmedNotes;
+            else delete next.notes;
+          }
+          return next;
+        })(),
       })),
       checkIns: raw.checkIns.map((checkIn) => ({ ...checkIn })),
       settings: { language: raw.settings.language, theme: raw.settings.theme },

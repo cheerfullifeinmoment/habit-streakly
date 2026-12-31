@@ -118,6 +118,52 @@ describe("habit lifecycle", () => {
     expect(invalid).toEqual(emptyState());
   });
 
+  it("stores optional notes on create and update, trims them, and clears them with an empty string", () => {
+    const created = reducer(emptyState(), {
+      type: "ADD_HABIT",
+      payload: {
+        name: "Read",
+        notes: "  Before bed  ",
+        icon: "camera",
+        color: "rose",
+        schedule: { type: "daily" },
+        today,
+      },
+    });
+    expect(created.habits[0]).toMatchObject({ notes: "Before bed", icon: "camera", color: "rose" });
+
+    const updated = reducer(created, {
+      type: "UPDATE_HABIT",
+      payload: { id: created.habits[0].id, patch: { notes: "After lunch" } },
+    });
+    expect(updated.habits[0].notes).toBe("After lunch");
+
+    const cleared = reducer(updated, {
+      type: "UPDATE_HABIT",
+      payload: { id: created.habits[0].id, patch: { notes: "   " } },
+    });
+    expect(cleared.habits[0].notes).toBeUndefined();
+
+    const tooLong = reducer(created, {
+      type: "UPDATE_HABIT",
+      payload: { id: created.habits[0].id, patch: { notes: "x".repeat(501) } },
+    });
+    expect(tooLong).toEqual(created);
+
+    const rejectedCreate = reducer(emptyState(), {
+      type: "ADD_HABIT",
+      payload: {
+        name: "Read",
+        notes: "x".repeat(501),
+        icon: "book-open",
+        color: "persimmon",
+        schedule: { type: "daily" },
+        today,
+      },
+    });
+    expect(rejectedCreate).toEqual(emptyState());
+  });
+
   it("updates name, icon and color, and lets the schedule change only without check-ins", () => {
     const noCheckIns = stateWith([baseHabit]);
     const changed = reducer(noCheckIns, {

@@ -7,8 +7,10 @@ import {
   canRemoveCheckIn,
   countCharacters,
   isScheduleValid,
+  normalizeHabitNotes,
   validateHabitDraft,
   validateHabitName,
+  validateHabitNotes,
 } from "./rules";
 
 function makeHabit(overrides: Partial<Habit> & { schedule: Schedule; startDate: string }): Habit {
@@ -37,6 +39,20 @@ describe("habit name rules", () => {
     expect(countCharacters("📚".repeat(30))).toBe(30);
     expect(validateHabitName("📚".repeat(30))).toBeNull();
     expect(validateHabitName("📚".repeat(31))).toBe("too-long");
+  });
+});
+
+describe("habit notes rules", () => {
+  it("allows optional notes up to 500 trimmed characters", () => {
+    expect(validateHabitNotes(undefined)).toBeNull();
+    expect(validateHabitNotes("")).toBeNull();
+    expect(validateHabitNotes("   ")).toBeNull();
+    expect(validateHabitNotes("Read before bed")).toBeNull();
+    expect(validateHabitNotes(`  ${"x".repeat(500)}  `)).toBeNull();
+    expect(validateHabitNotes("x".repeat(501))).toBe("too-long");
+    expect(normalizeHabitNotes("  line one\nline two  ")).toBe("line one\nline two");
+    expect(normalizeHabitNotes("   ")).toBeUndefined();
+    expect(normalizeHabitNotes(undefined)).toBeUndefined();
   });
 });
 

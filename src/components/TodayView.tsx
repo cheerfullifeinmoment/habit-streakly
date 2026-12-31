@@ -80,7 +80,10 @@ export function TodayView({ onOpenHabit, onNewHabit, onOpenSettings }: TodayView
   return (
     <div className="w-full">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-        <BrandMark />
+        <div className="min-w-0">
+          <BrandMark />
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{t("today.slogan")}</p>
+        </div>
         <div className="flex items-center gap-2">
           <CloudSyncStatus />
           <button

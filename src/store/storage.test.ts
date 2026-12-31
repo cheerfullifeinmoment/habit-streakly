@@ -136,6 +136,42 @@ describe("strict import validation", () => {
     }
   });
 
+  it("round-trips optional notes, trims them on import, and drops invalid notes leniently", () => {
+    const withNotes = { ...validState, habits: [{ ...habit, notes: "  Before bed  " }] };
+    const imported = parseImport(withNotes);
+    expect(imported.ok).toBe(true);
+    if (imported.ok) expect(imported.state.habits[0].notes).toBe("Before bed");
+
+    expect(parseImport({ ...validState, habits: [{ ...habit, notes: "x".repeat(501) }] }).ok).toBe(false);
+    expect(parseImport({ ...validState, habits: [{ ...habit, notes: 42 }] }).ok).toBe(false);
+    expect(parseImport({ ...validState, habits: [{ ...habit, notes: "   " }] }).ok).toBe(true);
+
+    const lenient = migrate(
+      {
+        ...validState,
+        habits: [
+          { ...habit, id: "with-notes", notes: "  Keep me  " },
+          { ...habit, id: "bad-notes", notes: "x".repeat(501) },
+        ],
+      },
+      "en",
+    );
+    expect(lenient.habits.map((entry) => entry.id)).toEqual(["with-notes", "bad-notes"]);
+    expect(lenient.habits[0].notes).toBe("Keep me");
+    expect(lenient.habits[1].notes).toBeUndefined();
+  });
+
+  it("accepts the expanded icon and color registries in v1 backups", () => {
+    expect(
+      parseImport({
+        ...validState,
+        habits: [{ ...habit, icon: "camera", color: "rose", notes: "Test" }],
+      }).ok,
+    ).toBe(true);
+    expect(parseImport({ ...validState, habits: [{ ...habit, icon: "photography" }] }).ok).toBe(false);
+    expect(parseImport({ ...validState, habits: [{ ...habit, color: "black" }] }).ok).toBe(false);
+  });
+
   it("reports an incompatible version separately from an invalid file", () => {
     expect(parseImport({ ...validState, version: 2 })).toEqual({ ok: false, reason: "version" });
     expect(parseImport({ ...validState, version: 0 })).toEqual({ ok: false, reason: "version" });

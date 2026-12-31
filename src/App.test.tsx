@@ -76,6 +76,7 @@ describe("Today page workflow", () => {
     render(<App />);
 
     expect(screen.getByText("Pick one small thing to stick with.")).toBeInTheDocument();
+    expect(screen.getByText("Small habits, stamped one day at a time.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "New habit" }));
 
     const dialog = screen.getByRole("dialog");
@@ -185,6 +186,41 @@ describe("Today page workflow", () => {
     await user.click(screen.getByRole("button", { name: "More actions" }));
     expect(screen.getByRole("menuitem", { name: "Archive" })).toBeDisabled();
     expect(screen.getByRole("menuitem", { name: "Delete" })).toBeEnabled();
+  });
+
+  it("creates and edits a habit with notes and the expanded icon and color choices", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "New habit" }));
+    const dialog = screen.getByRole("dialog");
+    await user.type(within(dialog).getByLabelText("Name"), "Photo walk");
+    await user.type(within(dialog).getByLabelText("Notes (optional)"), "Bring the 35mm lens");
+    await user.click(within(dialog).getByRole("button", { name: "Photography" }));
+    await user.click(within(dialog).getByRole("button", { name: "Rose" }));
+    await user.click(within(dialog).getByRole("button", { name: "Start tracking" }));
+
+    const stored = readStoredState();
+    expect(stored.habits[0]).toMatchObject({
+      name: "Photo walk",
+      notes: "Bring the 35mm lens",
+      icon: "camera",
+      color: "rose",
+    });
+
+    await user.click(screen.getByRole("button", { name: "Open details for Photo walk" }));
+    expect(screen.getByText("Notes")).toBeInTheDocument();
+    expect(screen.getByText("Bring the 35mm lens")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Edit habit" }));
+    const editDialog = screen.getByRole("dialog");
+    const notesInput = within(editDialog).getByLabelText("Notes (optional)");
+    expect(notesInput).toHaveValue("Bring the 35mm lens");
+    await user.clear(notesInput);
+    await user.type(notesInput, "Bring the 50mm lens");
+    await user.click(within(editDialog).getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("Bring the 50mm lens")).toBeInTheDocument();
+    expect(readStoredState().habits[0].notes).toBe("Bring the 50mm lens");
   });
 });
 
@@ -296,6 +332,7 @@ describe("Habit detail, history and recalculation", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
     const deleteDialog = screen.getByRole("alertdialog");
     expect(within(deleteDialog).getByText(/all of its check-ins will be permanently deleted/i)).toBeInTheDocument();
+    expect(within(deleteDialog).getByText("You showed up. That's worth remembering.")).toBeInTheDocument();
     await user.click(within(deleteDialog).getByRole("button", { name: "Delete permanently" }));
     expect(screen.getByRole("heading", { name: "Archived habits (0)" })).toBeInTheDocument();
     expect(screen.getByText("No archived habits yet.")).toBeInTheDocument();

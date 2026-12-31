@@ -2,7 +2,14 @@ import { Check, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { isValidDateString } from "../domain/dates";
 import { getPeriodForDate } from "../domain/periods";
-import { INTERVAL_MAX, INTERVAL_MIN, WEEKLY_MAX, WEEKLY_MIN, validateHabitName } from "../domain/rules";
+import {
+  INTERVAL_MAX,
+  INTERVAL_MIN,
+  WEEKLY_MAX,
+  WEEKLY_MIN,
+  validateHabitName,
+  validateHabitNotes,
+} from "../domain/rules";
 import { useI18n } from "../i18n/useI18n";
 import type { Habit, HabitColor, HabitDraft, HabitIcon, Schedule, ScheduleType } from "../types";
 import { formatFullDate, formatShortDate, formatShortRange } from "../utils/dateFormat";
@@ -71,6 +78,7 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
   const scheduleLocked = editing && hasCheckIns;
 
   const [name, setName] = useState(initialHabit?.name ?? "");
+  const [notes, setNotes] = useState(initialHabit?.notes ?? "");
   const [icon, setIcon] = useState<HabitIcon>(initialHabit?.icon ?? DEFAULT_HABIT_ICON);
   const [color, setColor] = useState<HabitColor>(initialHabit?.color ?? DEFAULT_HABIT_COLOR);
   const [scheduleType, setScheduleType] = useState<ScheduleType>(initialHabit?.schedule.type ?? "daily");
@@ -97,10 +105,12 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
   }, [scheduleType, weeklyCount, intervalDays]);
 
   const nameError = validateHabitName(name);
+  const notesError = validateHabitNotes(notes);
   const showNameError = touched && nameError !== null;
+  const showNotesError = notesError !== null;
   const startDateInvalid = !isValidDateString(startDate) || startDate < today;
   const previewStartDate = startDateInvalid ? today : startDate;
-  const submitDisabled = nameError !== null || startDateInvalid;
+  const submitDisabled = nameError !== null || notesError !== null || startDateInvalid;
 
   const previewText = useMemo(() => {
     if (schedule.type === "daily") {
@@ -140,12 +150,13 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (nameError !== null || startDateInvalid) {
+    if (nameError !== null || notesError !== null || startDateInvalid) {
       setTouched(true);
       return;
     }
     onSubmit({
       name: name.trim(),
+      notes: notes.trim() || undefined,
       icon,
       color,
       schedule,
@@ -193,6 +204,28 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
         </div>
 
         <div>
+          <label htmlFor="habit-notes" className="block text-sm font-medium text-ink">
+            {t("habitDialog.notesLabel")}
+          </label>
+          <textarea
+            id="habit-notes"
+            value={notes}
+            rows={3}
+            onChange={(event) => setNotes(event.target.value)}
+            onBlur={() => setTouched(true)}
+            placeholder={t("habitDialog.notesPlaceholder")}
+            aria-invalid={showNotesError}
+            aria-describedby={showNotesError ? "habit-notes-error" : undefined}
+            className="mt-2 w-full resize-y rounded-2xl border border-line bg-paper px-4 py-2.5 text-sm leading-relaxed text-ink outline-none placeholder:text-muted/70 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
+          />
+          {showNotesError && (
+            <p id="habit-notes-error" role="alert" className="mt-1.5 text-xs font-medium text-accent">
+              {t("habitDialog.notesTooLong")}
+            </p>
+          )}
+        </div>
+
+        <div>
           <p className="text-sm font-medium text-ink">{t("habitDialog.iconLabel")}</p>
           <div role="group" aria-label={t("habitDialog.iconLabel")} className="mt-2 flex flex-wrap gap-2">
             {HABIT_ICONS.map((option) => {
@@ -232,7 +265,7 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
                   aria-pressed={selected}
                   title={t(option.labelKey)}
                   onClick={() => setColor(option.id)}
-                  style={{ backgroundColor: option.hex }}
+                  style={{ backgroundColor: `var(--habit-color-${option.id})` }}
                   className={[
                     "inline-flex h-11 w-11 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
                     selected ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : "opacity-85 hover:opacity-100",

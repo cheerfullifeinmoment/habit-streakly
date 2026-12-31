@@ -25,6 +25,11 @@ describe("translations", () => {
     expect(zh["brand.name"]).toBe("打卡");
     expect(zh["brand.title"]).toBe("打卡");
     expect(zh["group.upcoming"]).toBe("即将开始");
+    expect(zh["today.slogan"]).toContain("印章");
+    expect(zh["detail.deleteHighlight"]).toContain("坚持");
+    expect(zh["detail.deleteArchivedHighlight"]).toContain("坚持");
+    expect(zh["color.rose"]).toBe("玫瑰");
+    expect(zh["icon.camera"]).toBe("摄影");
   });
 
   it("uses the required Chinese progress and confirmation wording", () => {

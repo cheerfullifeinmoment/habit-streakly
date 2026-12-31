@@ -193,6 +193,13 @@ export function HabitDetail({ habitId, onBack, onEdit, onDeleted, onAnnounce }: 
         </div>
       </div>
 
+      {habit.notes && (
+        <div className="mt-4 max-w-2xl rounded-2xl border border-line bg-surface px-4 py-3">
+          <p className="text-xs font-medium text-muted">{t("detail.notesTitle")}</p>
+          <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">{habit.notes}</p>
+        </div>
+      )}
+
       <div className="mt-6 grid grid-cols-3 gap-3">
         {statItems.map((item) => (
           <div key={item.key} className="surface-card px-2 py-4 text-center sm:px-4">
@@ -318,8 +325,10 @@ export function HabitDetail({ habitId, onBack, onEdit, onDeleted, onAnnounce }: 
 
       <ConfirmDialog
         open={confirmDelete}
-        title={t("detail.deleteTitle")}
-        message={t("detail.deleteMessage", { name: habit.name })}
+        variant="warning"
+        title={t(archived ? "detail.deleteArchivedTitle" : "detail.deleteTitle")}
+        message={t(archived ? "detail.deleteArchivedMessage" : "detail.deleteMessage", { name: habit.name })}
+        highlight={t(archived ? "detail.deleteArchivedHighlight" : "detail.deleteHighlight")}
         confirmLabel={t("detail.deleteConfirm")}
         onCancel={() => setConfirmDelete(false)}
         onConfirm={() => {

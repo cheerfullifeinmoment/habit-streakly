@@ -27,6 +27,18 @@
     --habit-soft-indigo: rgba(75, 95, 145, 0.13);
     --habit-color-plum: #7a4a76;
     --habit-soft-plum: rgba(122, 74, 118, 0.13);
+    --habit-color-rose: #b65a6a;
+    --habit-soft-rose: rgba(182, 90, 106, 0.13);
+    --habit-color-amber: #b7791f;
+    --habit-soft-amber: rgba(183, 121, 31, 0.13);
+    --habit-color-pine: #2f6b5a;
+    --habit-soft-pine: rgba(47, 107, 90, 0.13);
+    --habit-color-sky: #3e7ea6;
+    --habit-soft-sky: rgba(62, 126, 166, 0.13);
+    --habit-color-violet: #6d54a6;
+    --habit-soft-violet: rgba(109, 84, 166, 0.13);
+    --habit-color-slate: #5d6672;
+    --habit-soft-slate: rgba(93, 102, 114, 0.13);
   }
 
   .dark {
@@ -53,6 +65,18 @@
     --habit-soft-indigo: rgba(163, 180, 223, 0.16);
     --habit-color-plum: #c99bc5;
     --habit-soft-plum: rgba(201, 155, 197, 0.16);
+    --habit-color-rose: #e59aa8;
+    --habit-soft-rose: rgba(229, 154, 168, 0.16);
+    --habit-color-amber: #e0b15e;
+    --habit-soft-amber: rgba(224, 177, 94, 0.16);
+    --habit-color-pine: #7db8a3;
+    --habit-soft-pine: rgba(125, 184, 163, 0.16);
+    --habit-color-sky: #84bde0;
+    --habit-soft-sky: rgba(132, 189, 224, 0.16);
+    --habit-color-violet: #b8a5e3;
+    --habit-soft-violet: rgba(184, 165, 227, 0.16);
+    --habit-color-slate: #a9b3c1;
+    --habit-soft-slate: rgba(169, 179, 193, 0.16);
   }
 
   html {

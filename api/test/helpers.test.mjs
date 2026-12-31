@@ -182,9 +182,47 @@ describe("validateState", () => {
       "coffee",
       "music",
       "code",
+      "bike",
+      "apple",
+      "bath",
+      "bed",
+      "brain",
+      "brush",
+      "camera",
+      "feather",
+      "flame",
+      "glass-water",
+      "guitar",
+      "languages",
+      "leaf",
+      "medal",
+      "notebook",
+      "palette",
+      "pill",
+      "plane",
+      "smile",
+      "sparkles",
+      "timer",
+      "trophy",
+      "wallet",
+      "activity",
+      "book-heart",
     ];
     for (const icon of icons) expect(validateState(withHabit(0, { icon }))).toBe(true);
-    for (const color of ["persimmon", "ochre", "moss", "teal", "indigo", "plum"]) {
+    for (const color of [
+      "persimmon",
+      "ochre",
+      "moss",
+      "teal",
+      "indigo",
+      "plum",
+      "rose",
+      "amber",
+      "pine",
+      "sky",
+      "violet",
+      "slate",
+    ]) {
       expect(validateState(withHabit(0, { color }))).toBe(true);
     }
     for (const language of ["en", "zh"]) {
@@ -197,6 +235,14 @@ describe("validateState", () => {
       state.settings.theme = theme;
       expect(validateState(state)).toBe(true);
     }
+  });
+
+  it("accepts optional habit notes and rejects notes that are not strings or too long", () => {
+    expect(validateState(withHabit(0, { notes: "Read before bed" }))).toBe(true);
+    expect(validateState(withHabit(0, { notes: "x".repeat(500) }))).toBe(true);
+    expect(validateState(withHabit(0, { notes: "x".repeat(501) }))).toBe(false);
+    expect(validateState(withHabit(0, { notes: 42 }))).toBe(false);
+    expect(validateState(withHabit(0, { notes: { text: "nope" } }))).toBe(false);
   });
 
   it("rejects wrong document versions", () => {

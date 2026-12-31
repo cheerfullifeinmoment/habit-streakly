@@ -4,6 +4,7 @@ import { isValidDateString } from "./dates";
 import { getPeriodForDate, type HabitPeriod } from "./periods";
 
 export const HABIT_NAME_MAX = 30;
+export const HABIT_NOTES_MAX = 500;
 export const WEEKLY_MIN = 1;
 export const WEEKLY_MAX = 7;
 export const INTERVAL_MIN = 2;
@@ -24,6 +25,20 @@ export function validateHabitName(name: string): HabitNameError | null {
   const trimmed = normalizeHabitName(name);
   if (!trimmed) return "required";
   if (countCharacters(trimmed) > HABIT_NAME_MAX) return "too-long";
+  return null;
+}
+
+export function normalizeHabitNotes(notes: string | undefined): string | undefined {
+  if (notes === undefined) return undefined;
+  const trimmed = notes.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+export type HabitNotesError = "too-long";
+
+export function validateHabitNotes(notes: string | undefined): HabitNotesError | null {
+  if (notes === undefined) return null;
+  if (countCharacters(notes.trim()) > HABIT_NOTES_MAX) return "too-long";
   return null;
 }
 
