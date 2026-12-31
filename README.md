@@ -146,6 +146,8 @@ SWA 配置在 `public/staticwebapp.config.json`：`/` 仅 `owner` 可访问；`/
 
 ## 部署到 Azure
 
+> 部署由 GitHub Actions 直接发布到 Azure，本地不需要登录 Azure。首次创建资源可在 Azure Cloud Shell 运行 [`scripts/provision-azure.sh`](./scripts/provision-azure.sh)，完整步骤见 [docs/DEPLOY.md](./docs/DEPLOY.md)。
+
 1. 创建 **Azure Static Web App** 并连接 GitHub 仓库（App location `/`，API location `api`，Output location `dist`）。
 2. 创建 **Storage Account**（Standard / LRS / HTTPS only / TLS 1.2+ / 禁止公共访问）与私有容器，例如 `habit-streakly`。
 3. 在 SWA → Environment variables 添加 `HABIT_STREAKLY_STORAGE_CONNECTION`，可选 `HABIT_STREAKLY_STORAGE_CONTAINER`、`HABIT_STREAKLY_STORAGE_PREFIX=prod`。
