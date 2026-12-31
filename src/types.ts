@@ -2,6 +2,8 @@ export type Language = "en" | "zh";
 
 export type Theme = "light" | "dark" | "system";
 
+export type ThemePalette = "seal" | "indigo" | "pine" | "plum" | "ochre" | "slate" | "rose";
+
 export type HabitColor =
   | "persimmon"
   | "ochre"
@@ -91,6 +93,8 @@ export interface CheckIn {
 export interface Settings {
   language: Language;
   theme: Theme;
+  /** Optional for backwards compatibility with documents created before palettes existed. */
+  palette?: ThemePalette;
 }
 
 export interface PersistedState {

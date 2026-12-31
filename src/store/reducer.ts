@@ -19,6 +19,7 @@ import type {
   Language,
   PersistedState,
   Theme,
+  ThemePalette,
 } from "../types";
 import { isHabitColor, isHabitIcon } from "../utils/habitRegistry";
 import { createId } from "../utils/ids";
@@ -35,6 +36,7 @@ export type HabitAction =
   | { type: "REMOVE_CHECK_IN"; payload: { id: string } }
   | { type: "IMPORT_STATE"; payload: PersistedState }
   | { type: "SET_THEME"; payload: { theme: Theme } }
+  | { type: "SET_PALETTE"; payload: { palette: ThemePalette } }
   | { type: "SET_LANGUAGE"; payload: { language: Language } };
 
 function nowIso(): string {
@@ -151,6 +153,9 @@ export function reducer(state: PersistedState, action: HabitAction): PersistedSt
 
     case "SET_THEME":
       return { ...state, settings: { ...state.settings, theme: action.payload.theme } };
+
+    case "SET_PALETTE":
+      return { ...state, settings: { ...state.settings, palette: action.payload.palette } };
 
     case "SET_LANGUAGE":
       return { ...state, settings: { ...state.settings, language: action.payload.language } };

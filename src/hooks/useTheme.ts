@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { DEFAULT_THEME_PALETTE, isThemePalette } from "../constants/themePalettes";
 import type { Theme } from "../types";
+import type { ThemePalette } from "../types";
 import { useHabits } from "./useHabits";
 
 function getSystemTheme(): "light" | "dark" {
@@ -9,6 +11,7 @@ function getSystemTheme(): "light" | "dark" {
 export function useTheme() {
   const { settings, dispatch } = useHabits();
   const theme = settings.theme;
+  const palette: ThemePalette = isThemePalette(settings.palette) ? settings.palette : DEFAULT_THEME_PALETTE;
   const [systemTheme, setSystemTheme] = useState<"light" | "dark">(getSystemTheme);
 
   useEffect(() => {
@@ -26,7 +29,12 @@ export function useTheme() {
     document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
   }, [resolvedTheme]);
 
-  const setTheme = (next: Theme) => dispatch({ type: "SET_THEME", payload: { theme: next } });
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette;
+  }, [palette]);
 
-  return { theme, resolvedTheme, setTheme };
+  const setTheme = (next: Theme) => dispatch({ type: "SET_THEME", payload: { theme: next } });
+  const setPalette = (next: ThemePalette) => dispatch({ type: "SET_PALETTE", payload: { palette: next } });
+
+  return { theme, resolvedTheme, palette, setTheme, setPalette };
 }

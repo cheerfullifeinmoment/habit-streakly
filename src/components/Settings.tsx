@@ -1,5 +1,6 @@
 import {
   Archive,
+  Check,
   ChevronRight,
   Download,
   LogOut,
@@ -11,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
+import { THEME_PALETTES } from "../constants/themePalettes";
 import { useHabits } from "../hooks/useHabits";
 import { useStaticWebAuthUser } from "../hooks/useStaticWebAuth";
 import { useTheme } from "../hooks/useTheme";
@@ -73,7 +75,7 @@ export function Settings({
 }: SettingsProps) {
   const { habits, today, dispatch, state, cloudSync } = useHabits();
   const { t, language, setLanguage } = useI18n();
-  const { theme, setTheme } = useTheme();
+  const { theme, palette, setTheme, setPalette } = useTheme();
   const user = useStaticWebAuthUser();
 
   const [view, setView] = useState<"main" | "archived">(initialView);
@@ -252,6 +254,59 @@ export function Settings({
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {t(option.labelKey)}
+                </button>
+              );
+            })}
+          </div>
+
+          <p id="settings-palette" className="mt-4 text-xs font-semibold text-ink">
+            {t("settings.paletteTitle")}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{t("settings.paletteHelp")}</p>
+          <div
+            role="group"
+            aria-labelledby="settings-palette"
+            className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
+          >
+            {THEME_PALETTES.map((option) => {
+              const selected = palette === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setPalette(option.id)}
+                  className={[
+                    "rounded-xl border p-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                    selected
+                      ? "border-accent bg-accent-soft/60"
+                      : "border-line bg-paper/40 hover:border-ink/25 hover:bg-paper",
+                  ].join(" ")}
+                >
+                  <span className="flex h-7 overflow-hidden rounded-lg border border-line/80" aria-hidden="true">
+                    <span
+                      className="flex flex-1 items-center justify-center"
+                      style={{ backgroundColor: option.preview.lightPaper }}
+                    >
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: option.preview.lightAccent }}
+                      />
+                    </span>
+                    <span
+                      className="flex flex-1 items-center justify-center"
+                      style={{ backgroundColor: option.preview.darkPaper }}
+                    >
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: option.preview.darkAccent }}
+                      />
+                    </span>
+                  </span>
+                  <span className="mt-1.5 flex items-center justify-between gap-1 text-xs font-semibold text-ink">
+                    {t(option.labelKey)}
+                    {selected && <Check className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />}
+                  </span>
                 </button>
               );
             })}

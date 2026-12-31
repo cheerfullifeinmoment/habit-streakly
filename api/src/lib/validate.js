@@ -1,5 +1,6 @@
 const LANGUAGES = new Set(["en", "zh"]);
 const THEMES = new Set(["light", "dark", "system"]);
+const PALETTES = new Set(["seal", "indigo", "pine", "plum", "ochre", "slate", "rose"]);
 const ICONS = new Set([
   "book-open",
   "dumbbell",
@@ -175,6 +176,12 @@ function validateState(state) {
   if (!isRecord(state.settings)) return false;
   if (typeof state.settings.language !== "string" || !LANGUAGES.has(state.settings.language)) return false;
   if (typeof state.settings.theme !== "string" || !THEMES.has(state.settings.theme)) return false;
+  if (
+    state.settings.palette !== undefined &&
+    (typeof state.settings.palette !== "string" || !PALETTES.has(state.settings.palette))
+  ) {
+    return false;
+  }
   const habitsById = validateHabits(state.habits);
   if (!habitsById) return false;
   return validateCheckIns(state.checkIns, habitsById);

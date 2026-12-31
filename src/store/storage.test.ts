@@ -172,6 +172,26 @@ describe("strict import validation", () => {
     expect(parseImport({ ...validState, habits: [{ ...habit, color: "black" }] }).ok).toBe(false);
   });
 
+  it("persists the optional color palette while staying compatible with legacy documents", () => {
+    const withPalette = {
+      ...validState,
+      settings: { ...validState.settings, palette: "indigo" as const },
+    };
+    expect(parseImport(withPalette)).toEqual({ ok: true, state: withPalette });
+    expect(migrate(withPalette, "en")).toEqual(withPalette);
+    expect(parseImport({ ...validState, settings: { ...validState.settings, palette: "neon" } }).ok).toBe(false);
+
+    const legacy = migrate(
+      {
+        ...validState,
+        settings: { language: "zh", theme: "dark", palette: "neon" },
+      },
+      "en",
+    );
+    expect(legacy.settings).toEqual({ language: "zh", theme: "dark" });
+    expect(loadState(createMemoryStorage()).settings).toEqual(EMPTY_STATE.settings);
+  });
+
   it("reports an incompatible version separately from an invalid file", () => {
     expect(parseImport({ ...validState, version: 2 })).toEqual({ ok: false, reason: "version" });
     expect(parseImport({ ...validState, version: 0 })).toEqual({ ok: false, reason: "version" });

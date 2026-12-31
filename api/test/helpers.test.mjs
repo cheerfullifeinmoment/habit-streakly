@@ -235,6 +235,14 @@ describe("validateState", () => {
       state.settings.theme = theme;
       expect(validateState(state)).toBe(true);
     }
+    for (const palette of ["seal", "indigo", "pine", "plum", "ochre", "slate", "rose"]) {
+      const state = cloneState();
+      state.settings.palette = palette;
+      expect(validateState(state)).toBe(true);
+    }
+    const badPalette = cloneState();
+    badPalette.settings.palette = "neon";
+    expect(validateState(badPalette)).toBe(false);
   });
 
   it("accepts optional habit notes and rejects notes that are not strings or too long", () => {

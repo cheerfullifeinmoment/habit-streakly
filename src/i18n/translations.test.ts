@@ -30,6 +30,9 @@ describe("translations", () => {
     expect(zh["detail.deleteArchivedHighlight"]).toContain("坚持");
     expect(zh["color.rose"]).toBe("玫瑰");
     expect(zh["icon.camera"]).toBe("摄影");
+    expect(zh["palette.seal"]).toBe("朱砂");
+    expect(zh["palette.indigo"]).toBe("靛青");
+    expect(zh["settings.paletteTitle"]).toBe("颜色主题");
   });
 
   it("uses the required Chinese progress and confirmation wording", () => {

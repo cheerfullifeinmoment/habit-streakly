@@ -1,7 +1,18 @@
 import { isValidDateString } from "../domain/dates";
 import { isValidSchedule, validateState } from "../domain/validate";
+import { isThemePalette } from "../constants/themePalettes";
 import { detectLanguage } from "../i18n/detectLanguage";
-import type { CheckIn, Habit, HabitColor, HabitIcon, Language, PersistedState, Schedule, Theme } from "../types";
+import type {
+  CheckIn,
+  Habit,
+  HabitColor,
+  HabitIcon,
+  Language,
+  PersistedState,
+  Schedule,
+  Theme,
+  ThemePalette,
+} from "../types";
 import { isHabitColor, isHabitIcon } from "../utils/habitRegistry";
 
 export const STORAGE_KEY = "habit-streakly:state";
@@ -31,6 +42,10 @@ function normalizeLanguage(value: unknown, fallback: Language): Language {
 
 function normalizeTheme(value: unknown): Theme {
   return value === "light" || value === "dark" || value === "system" ? value : "system";
+}
+
+function normalizePalette(value: unknown): ThemePalette | undefined {
+  return isThemePalette(value) ? value : undefined;
 }
 
 function normalizeSchedule(value: unknown): Schedule | null {
@@ -115,7 +130,11 @@ export function migrate(raw: unknown, fallbackLanguage: Language = detectLanguag
       version: 1,
       habits: raw.habits.map((habit) => ({ ...habit, schedule: { ...habit.schedule } })),
       checkIns: raw.checkIns.map((checkIn) => ({ ...checkIn })),
-      settings: { language: raw.settings.language, theme: raw.settings.theme },
+      settings: {
+        language: raw.settings.language,
+        theme: raw.settings.theme,
+        ...(raw.settings.palette !== undefined ? { palette: raw.settings.palette } : {}),
+      },
     };
   }
 
@@ -146,6 +165,7 @@ export function migrate(raw: unknown, fallbackLanguage: Language = detectLanguag
   }
 
   const settingsRaw = isRecord(raw.settings) ? raw.settings : {};
+  const palette = normalizePalette(settingsRaw.palette);
   return {
     version: 1,
     habits,
@@ -153,6 +173,7 @@ export function migrate(raw: unknown, fallbackLanguage: Language = detectLanguag
     settings: {
       language: normalizeLanguage(settingsRaw.language, fallbackLanguage),
       theme: normalizeTheme(settingsRaw.theme),
+      ...(palette ? { palette } : {}),
     },
   };
 }
@@ -187,7 +208,11 @@ export function parseImport(raw: unknown): ImportResult {
         })(),
       })),
       checkIns: raw.checkIns.map((checkIn) => ({ ...checkIn })),
-      settings: { language: raw.settings.language, theme: raw.settings.theme },
+      settings: {
+        language: raw.settings.language,
+        theme: raw.settings.theme,
+        ...(raw.settings.palette !== undefined ? { palette: raw.settings.palette } : {}),
+      },
     },
   };
 }

@@ -346,6 +346,7 @@ describe("Settings", () => {
   it("switches language and theme immediately and remembers them", async () => {
     const user = userEvent.setup();
     render(<App />);
+    expect(document.documentElement.dataset.palette).toBe("seal");
 
     await user.click(screen.getByRole("button", { name: "Settings" }));
     const settings = screen.getByRole("dialog");
@@ -358,11 +359,16 @@ describe("Settings", () => {
     await user.click(within(settings).getByRole("button", { name: "Light" }));
     expect(document.documentElement).not.toHaveClass("dark");
 
+    await user.click(within(settings).getByRole("button", { name: "Indigo" }));
+    expect(document.documentElement.dataset.palette).toBe("indigo");
+    expect(readStoredState().settings.palette).toBe("indigo");
+
     await user.click(within(settings).getByRole("button", { name: "中文" }));
     expect(screen.getByRole("heading", { name: "设置" })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("zh-CN");
     expect(document.title).toBe("打卡");
     expect(readStoredState().settings.language).toBe("zh");
+    expect(screen.getByRole("button", { name: "靛青" })).toHaveAttribute("aria-pressed", "true");
 
     await user.click(screen.getByRole("button", { name: "完成" }));
     expect(screen.getByRole("button", { name: "设置" })).toBeInTheDocument();

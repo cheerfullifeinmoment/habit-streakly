@@ -64,6 +64,7 @@ const COLORS = new Set([
 const HABIT_NOTES_MAX = 500;
 const LANGUAGES = new Set(["en", "zh"]);
 const THEMES = new Set(["light", "dark", "system"]);
+const PALETTES = new Set(["seal", "indigo", "pine", "plum", "ochre", "slate", "rose"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -109,9 +110,10 @@ export function validateState(value: unknown): value is PersistedState {
   if (value.version !== 1) return false;
   if (!Array.isArray(value.habits) || !Array.isArray(value.checkIns)) return false;
   if (!isRecord(value.settings)) return false;
-  const { language, theme } = value.settings;
+  const { language, theme, palette } = value.settings;
   if (typeof language !== "string" || !LANGUAGES.has(language)) return false;
   if (typeof theme !== "string" || !THEMES.has(theme)) return false;
+  if (palette !== undefined && (typeof palette !== "string" || !PALETTES.has(palette))) return false;
 
   const habitById = new Map<string, { startDate: string; archivedOn?: string }>();
   for (const habit of value.habits) {
