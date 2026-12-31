@@ -94,7 +94,9 @@
    score      = previousScore * multiplier + checkmarkValue * (1 - multiplier)
    ```
 
-   `checkmarkValue` 为当天是否打卡（1 / 0）；进行中的今天在未打卡时不提前扣分；归档日所在周期未达标被忽略时，该归档日也不扣分。最终取 0–100 的整数。
+   `checkmarkValue`：每天习惯是当天是否打卡（1 / 0）；非每天习惯采用滚动窗口完成比例（与 Loop 对非每天布尔习惯的处理一致）：每周 N 次看最近 14 天的最近 2N 次目标，每隔 N 天看最近 2N 天的 2 次目标，取 `min(1, 窗口内打卡数 / 目标次数)`。这样周习惯和间隔习惯完美执行时也能逐渐接近 100。进行中的今天在未打卡时不提前扣分；归档日所在周期未达标被忽略时，该归档日也不扣分。最终取 0–100 的整数。
+
+   从 0 开始、全部圆满执行时，取整到 100 所需的大致天数（分数 ≥ 99.5%）：每天习惯约 **100 天**；每周 N 次约 `99.4 / sqrt(N/7)` 天（如每周 3 次约 152 天）；每隔 N 天约 `99.4 × sqrt(N)` 天（如每 3 天约 173 天）。数学上分数按指数逼近 100，并不会真正达到 1.0；界面显示的是取整后的 100。
 
    算法来源：[Loop Habit Tracker `Score.kt`](https://github.com/iSoron/uhabits/blob/master/uhabits-core/src/jvmMain/java/org/isoron/uhabits/core/models/Score.kt)（[源码](https://raw.githubusercontent.com/iSoron/uhabits/master/uhabits-core/src/jvmMain/java/org/isoron/uhabits/core/models/Score.kt)）、[Loop FAQ: How is the score calculated?](https://github.com/iSoron/uhabits/discussions/689)。
 

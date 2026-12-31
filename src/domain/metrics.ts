@@ -22,10 +22,15 @@ export function checkInsPerDay(schedule: Schedule): number {
  *   score      = previousScore * multiplier + checkmarkValue * (1 - multiplier)
  *
  * `frequency` is expected check-ins per day: daily = 1, weekly = N / 7,
- * interval = 1 / N. Every calendar day is an observation: a check-in gives
- * value 1, an ended day without a check-in gives 0. The current unfinished
- * day is neutral (not penalised before it ends), and so is an archive day
- * whose period was not completed (the archive rule ignores that period).
+ * interval = 1 / N. For non-daily schedules the completion value is a rolling
+ * window ratio rather than a hard 0/1 per day (matching Loop's handling of
+ * irregular schedules): weekly N uses the last 2N check-ins over 14 days,
+ * interval every N days uses the last 2 check-ins over 2N days. This makes
+ * perfect adherence capable of approaching 100 for every schedule.
+ *
+ * The current unfinished day is neutral (not penalised before it ends), and
+ * so is an archive day whose period was not completed (the archive rule
+ * ignores that period).
  */
 export function calculateHabitStrength(
   habit: Habit,
@@ -41,6 +46,14 @@ export function calculateHabitStrength(
   const frequency = checkInsPerDay(habit.schedule);
   const multiplier = Math.pow(0.5, Math.sqrt(frequency) / 13);
   const gain = 1 - multiplier;
+  const { windowDays, windowTarget } = (() => {
+    if (habit.schedule.type === "daily") return { windowDays: 1, windowTarget: 1 };
+    if (habit.schedule.type === "weekly") {
+      if (habit.schedule.timesPerWeek === 7) return { windowDays: 1, windowTarget: 1 };
+      return { windowDays: 14, windowTarget: habit.schedule.timesPerWeek * 2 };
+    }
+    return { windowDays: habit.schedule.everyDays * 2, windowTarget: 2 };
+  })();
 
   let score = 0;
   let date = habit.startDate;
@@ -48,7 +61,12 @@ export function calculateHabitStrength(
     const checked = checkedDates.has(date);
     const isNeutralEndDay = date === endDate && !checked;
     if (!isNeutralEndDay) {
-      score = score * multiplier + (checked ? gain : 0);
+      let rollingCount = 0;
+      for (let offset = 0; offset < windowDays; offset += 1) {
+        if (checkedDates.has(addDays(date, -offset))) rollingCount += 1;
+      }
+      const value = Math.min(1, rollingCount / windowTarget);
+      score = score * multiplier + value * gain;
     }
     if (date === endDate) break;
     date = addDays(date, 1);

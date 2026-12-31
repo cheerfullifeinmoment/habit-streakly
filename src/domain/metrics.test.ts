@@ -1,5 +1,6 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { CheckIn, Habit, Schedule } from "../types";
+import { addDays, weekdayMondayFirst } from "./dates";
 import { calculateCompletionRate, calculateHabitStrength, checkInsPerDay } from "./metrics";
 
 function makeHabit(overrides: Partial<Habit> & { startDate: string; schedule: Schedule }): Habit {
@@ -21,6 +22,10 @@ function checks(dates: string[]): CheckIn[] {
     date,
     createdAt: `${date}T01:00:00.000Z`,
   }));
+}
+
+function dateRange(start: string, count: number): string[] {
+  return Array.from({ length: count }, (_, index) => addDays(start, index));
 }
 
 describe("checkInsPerDay", () => {
@@ -63,16 +68,30 @@ describe("calculateHabitStrength (Loop-inspired exponential smoothing)", () => {
     expect(calculateHabitStrength(habit, [], "2026-12-30")).toBe(0);
   });
 
-  it("rewards a missed period less for lower-frequency schedules", () => {
-    const daily = makeHabit({ id: "d", startDate: "2026-12-28", schedule: { type: "daily" } });
-    const interval = makeHabit({ id: "i", startDate: "2026-12-28", schedule: { type: "interval", everyDays: 7 } });
-    const dailyGap = calculateHabitStrength(daily, checks(["2026-12-28"]), "2026-12-30");
-    const intervalGap = calculateHabitStrength(
-      interval,
-      checks(["2026-12-28"]).map((entry) => ({ ...entry, habitId: "i" })),
-      "2026-12-30",
-    );
-    expect(intervalGap).toBeGreaterThan(dailyGap);
+  it("needs 100 consecutive daily check-ins from zero to round to 100", () => {
+    const start = "2026-09-01";
+    const habit = makeHabit({ startDate: start, schedule: { type: "daily" } });
+    expect(calculateHabitStrength(habit, checks(dateRange(start, 99)), addDays(start, 98))).toBe(99);
+    expect(calculateHabitStrength(habit, checks(dateRange(start, 100)), addDays(start, 99))).toBe(100);
+  });
+
+  it("lets perfectly followed weekly and interval habits reach 100 too", () => {
+    const start = "2026-01-05"; // Monday
+    const allDays = dateRange(start, 400);
+    const weekly = makeHabit({ startDate: start, schedule: { type: "weekly", timesPerWeek: 3 } });
+    const weeklyCheckIns = checks(allDays.filter((date) => weekdayMondayFirst(date) < 3));
+    expect(calculateHabitStrength(weekly, weeklyCheckIns, addDays(start, 399))).toBe(100);
+
+    const interval = makeHabit({ id: "interval", startDate: start, schedule: { type: "interval", everyDays: 3 } });
+    const intervalCheckIns = allDays
+      .filter((_, index) => index % 3 === 0)
+      .map((date, index) => ({
+        id: `interval-${index}`,
+        habitId: "interval",
+        date,
+        createdAt: `${date}T01:00:00.000Z`,
+      }));
+    expect(calculateHabitStrength(interval, intervalCheckIns, addDays(start, 399))).toBe(100);
   });
 
   it("stays frozen for archived habits and ignores a non-completed archive day", () => {
