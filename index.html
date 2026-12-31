@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Streakly 打卡 — 把坚持，盖成一串印章。Small habits, visible streaks." />
+    <title>Streakly · 打卡</title>
+    <meta name="theme-color" content="#B84525" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Streakly" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("habit-streakly:state");
+          var state = raw ? JSON.parse(raw) : null;
+          var root = document.documentElement;
+          var stored = state && state.settings && state.settings.theme;
+          var theme = stored && ["light", "dark", "system"].indexOf(stored) !== -1 ? stored : "system";
+          var dark = theme === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark";
+          root.classList.toggle("dark", dark);
+        } catch (error) {
+          // Storage can be unavailable or hold malformed JSON; the app will recover.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

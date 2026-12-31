@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="streakly-title streakly-desc">
+  <title id="streakly-title">Streakly · 打卡</title>
+  <desc id="streakly-desc">A warm paper tile bearing a vermillion circular seal with a thin inner ring and a check mark.</desc>
+
+  <defs>
+    <filter id="tile-shadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#26221D" flood-opacity="0.16" />
+    </filter>
+    <filter id="seal-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#3A170B" flood-opacity="0.28" />
+    </filter>
+    <clipPath id="tile-clip">
+      <rect x="28" y="28" width="968" height="968" rx="220" />
+    </clipPath>
+  </defs>
+
+  <g filter="url(#tile-shadow)">
+    <rect x="28" y="28" width="968" height="968" rx="220" fill="#F6F1E8" />
+  </g>
+
+  <g clip-path="url(#tile-clip)" fill="#6D665C" opacity="0.07">
+    <circle cx="180" cy="220" r="5" />
+    <circle cx="846" cy="186" r="4" />
+    <circle cx="150" cy="812" r="4" />
+    <circle cx="858" cy="806" r="5" />
+    <circle cx="262" cy="140" r="3" />
+    <circle cx="760" cy="142" r="3" />
+    <circle cx="140" cy="518" r="3.5" />
+    <circle cx="884" cy="540" r="3" />
+    <circle cx="512" cy="120" r="3" />
+    <circle cx="512" cy="904" r="3.5" />
+    <circle cx="300" cy="890" r="3" />
+    <circle cx="724" cy="892" r="3" />
+    <circle cx="196" cy="360" r="3" />
+    <circle cx="828" cy="356" r="3" />
+  </g>
+
+  <rect x="28" y="28" width="968" height="968" rx="220" fill="none" stroke="#E5DCCD" stroke-width="5" />
+
+  <g filter="url(#seal-shadow)">
+    <circle cx="512" cy="512" r="300" fill="#B84525" />
+  </g>
+  <circle cx="512" cy="512" r="254" fill="none" stroke="#FFF9F3" stroke-width="16" opacity="0.62" />
+  <path
+    d="M374 528 L 478 630 L 654 420"
+    fill="none"
+    stroke="#FFF9F3"
+    stroke-width="64"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

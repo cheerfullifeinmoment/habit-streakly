@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>登录 · Streakly · 打卡</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script src="/auth/theme.js"></script>
+    <link rel="stylesheet" href="/auth/auth.css" />
+    <script>
+      if (!(navigator.language || "").toLowerCase().startsWith("zh")) {
+        document.documentElement.lang = "en";
+      }
+    </script>
+  </head>
+  <body>
+    <main class="card">
+      <span class="brand">
+        <svg
+          class="brand-mark"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <rect x="1" y="1" width="22" height="22" rx="6" fill="#F6F1E8" stroke="#E5DCCD" />
+          <circle cx="12" cy="12" r="8" fill="#B84525" />
+          <circle cx="12" cy="12" r="6" fill="none" stroke="#FFF9F3" stroke-width="0.7" opacity="0.65" />
+          <path
+            d="M8.7 12.2l2.3 2.3 4.3-4.8"
+            fill="none"
+            stroke="#FFF9F3"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="zh">打卡</span><span class="en">Streakly</span>
+      </span>
+      <h1>
+        <span class="zh">仅限本人访问</span>
+        <span class="en">Private access</span>
+      </h1>
+      <p>
+        <span class="zh">这是你的私人打卡空间。请使用已获邀请的 Microsoft 账户登录。</span>
+        <span class="en">This is your private habit log. Sign in with the Microsoft account you invited.</span>
+      </p>
+      <div id="sign-in">
+        <a class="btn" href="/.auth/login/aad?post_login_redirect_uri=/">
+          <span class="zh">使用 Microsoft 账户登录</span>
+          <span class="en">Sign in with Microsoft</span>
+        </a>
+        <p class="note">
+          <span class="zh">登录由 Azure Static Web Apps 处理，应用不会接触或保存你的密码。</span>
+          <span class="en">Sign-in is handled by Azure Static Web Apps; the app never sees your password.</span>
+        </p>
+      </div>
+      <div id="already-signed-in" hidden>
+        <p class="note">
+          <span class="zh">你已经登录，可以直接进入。</span>
+          <span class="en">You’re already signed in.</span>
+        </p>
+        <a class="btn" href="/">
+          <span class="zh">进入打卡</span>
+          <span class="en">Open Streakly</span>
+        </a>
+      </div>
+    </main>
+    <script>
+      // If an invited owner is already signed in, offer a direct way into the app.
+      fetch("/.auth/me", { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          var principal = data && data.clientPrincipal;
+          var roles = principal && Array.isArray(principal.userRoles) ? principal.userRoles : [];
+          if (roles.indexOf("owner") !== -1) {
+            document.getElementById("sign-in").hidden = true;
+            document.getElementById("already-signed-in").hidden = false;
+          }
+        })
+        .catch(function () {});
+    </script>
+  </body>
+</html>

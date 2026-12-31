@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>无权访问 · Streakly · 打卡</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script src="/auth/theme.js"></script>
+    <link rel="stylesheet" href="/auth/auth.css" />
+    <script>
+      if (!(navigator.language || "").toLowerCase().startsWith("zh")) {
+        document.documentElement.lang = "en";
+      }
+    </script>
+  </head>
+  <body>
+    <main class="card">
+      <span class="brand">
+        <svg
+          class="brand-mark"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <rect x="1" y="1" width="22" height="22" rx="6" fill="#F6F1E8" stroke="#E5DCCD" />
+          <circle cx="12" cy="12" r="8" fill="#B84525" />
+          <circle cx="12" cy="12" r="6" fill="none" stroke="#FFF9F3" stroke-width="0.7" opacity="0.65" />
+          <path
+            d="M8.7 12.2l2.3 2.3 4.3-4.8"
+            fill="none"
+            stroke="#FFF9F3"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="zh">打卡</span><span class="en">Streakly</span>
+      </span>
+      <h1>
+        <span class="zh">此账户没有访问权限</span>
+        <span class="en">This account doesn’t have access</span>
+      </h1>
+      <p>
+        <span class="zh">打卡是仅对已邀请的 Microsoft 账户开放的个人习惯记录空间。请退出后换用正确的账户登录。</span>
+        <span class="en"
+          >Streakly is a private habit log for the invited Microsoft account only. Sign out and try the correct
+          account.</span
+        >
+      </p>
+      <p id="account" class="account" hidden>
+        <span class="zh">当前账户：</span>
+        <span class="en">Signed in as: </span>
+        <span id="account-name"></span>
+      </p>
+      <a class="btn" href="/.auth/logout?post_logout_redirect_uri=/auth/login.html">
+        <span class="zh">退出并切换账户</span>
+        <span class="en">Sign out &amp; switch account</span>
+      </a>
+      <p class="note">
+        <span class="zh">
+          如果你还没有收到邀请，请在 Azure 门户的 Static Web App → 角色管理 中邀请你的 Microsoft 账户并分配
+          <code>owner</code> 角色。
+        </span>
+        <span class="en">
+          Not invited yet? In the Azure portal, open your Static Web App → Role management and invite your Microsoft
+          account with the <code>owner</code> role.
+        </span>
+      </p>
+    </main>
+    <script>
+      fetch("/.auth/me", { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          var principal = data && data.clientPrincipal;
+          if (principal && principal.userDetails) {
+            document.getElementById("account-name").textContent = principal.userDetails;
+            document.getElementById("account").hidden = false;
+          }
+        })
+        .catch(function () {});
+    </script>
+  </body>
+</html>

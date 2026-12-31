@@ -1,0 +1,35 @@
+{
+  "routes": [
+    { "route": "/auth/*", "allowedRoles": ["anonymous"] },
+    { "route": "/.auth/login/github", "statusCode": 404 },
+    { "route": "/.auth/login/google", "statusCode": 404 },
+    { "route": "/.auth/login/facebook", "statusCode": 404 },
+    { "route": "/.auth/login/twitter", "statusCode": 404 },
+    { "route": "/.auth/login/x", "statusCode": 404 },
+    { "route": "/.auth/*", "allowedRoles": ["anonymous"] },
+    { "route": "/manifest.webmanifest", "allowedRoles": ["anonymous"] },
+    { "route": "/icons/*", "allowedRoles": ["anonymous"] },
+    { "route": "/apple-touch-icon.png", "allowedRoles": ["anonymous"] },
+    { "route": "/favicon.ico", "allowedRoles": ["anonymous"] },
+    { "route": "/favicon-32x32.png", "allowedRoles": ["anonymous"] },
+    { "route": "/*", "allowedRoles": ["owner"] }
+  ],
+  "responseOverrides": {
+    "401": {
+      "statusCode": 302,
+      "redirect": "/auth/login.html"
+    },
+    "403": {
+      "rewrite": "/auth/unauthorized.html"
+    }
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+  },
+  "platform": {
+    "apiRuntime": "node:22"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Streakly · 打卡",
+  "short_name": "Streakly",
+  "description": "把想坚持的小事放进来，每天打开一眼就知道该做什么，点一下留下一个印章。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F1E8",
+  "theme_color": "#B84525",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
