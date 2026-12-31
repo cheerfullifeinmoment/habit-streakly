@@ -149,11 +149,13 @@ describe("blob paths", () => {
 });
 
 describe("storage configuration", () => {
-  it("reads the Streakly connection string and falls back to AzureWebJobsStorage", () => {
+  it("requires the explicit Streakly connection string setting", () => {
     expect(
       getConnectionString({ HABIT_STREAKLY_STORAGE_CONNECTION: "primary", AzureWebJobsStorage: "fallback" }),
     ).toBe("primary");
-    expect(getConnectionString({ AzureWebJobsStorage: "fallback" })).toBe("fallback");
+    expect(() => getConnectionString({ AzureWebJobsStorage: "fallback" })).toThrow(
+      "HABIT_STREAKLY_STORAGE_CONNECTION is not configured",
+    );
     expect(() => getConnectionString({})).toThrow("HABIT_STREAKLY_STORAGE_CONNECTION is not configured");
     expect(() => getConnectionString({ BUCKETLIST_STORAGE_CONNECTION: "legacy" })).toThrow(
       "HABIT_STREAKLY_STORAGE_CONNECTION is not configured",

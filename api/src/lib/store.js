@@ -3,7 +3,9 @@ const { randomBytes } = require("node:crypto");
 const { getBackupBlobName, getContainerName, getUserBlobName } = require("./paths");
 
 function getConnectionString(env = process.env) {
-  const value = env.HABIT_STREAKLY_STORAGE_CONNECTION || env.AzureWebJobsStorage;
+  // Require the app's own setting. Falling back to AzureWebJobsStorage could
+  // silently use the platform storage account when the app setting is missing.
+  const value = env.HABIT_STREAKLY_STORAGE_CONNECTION;
   if (!value) throw new Error("HABIT_STREAKLY_STORAGE_CONNECTION is not configured");
   return value;
 }

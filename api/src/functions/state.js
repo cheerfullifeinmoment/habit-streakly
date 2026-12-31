@@ -23,6 +23,21 @@ function isConflictError(error) {
   );
 }
 
+/**
+ * Safe, non-secret diagnostic code for a 500 response. It lets the owner tell
+ * a missing/malformed app setting apart from a Storage authorization/network error.
+ */
+function describeFailure(error) {
+  const message = error && typeof error.message === "string" ? error.message : "";
+  if (message.includes("HABIT_STREAKLY_STORAGE_CONNECTION is not configured")) {
+    return "storage_not_configured";
+  }
+  if (/connection string/i.test(message)) return "invalid_storage_connection";
+  if (error && error.code) return `storage_${String(error.code)}`;
+  if (error && error.statusCode) return `http_${error.statusCode}`;
+  return "server_error";
+}
+
 async function stateHandler(request, context) {
   const principal = getPrincipal(request);
   if (!principal) return jsonResponse(401, { error: "unauthorized" });
@@ -72,7 +87,7 @@ async function stateHandler(request, context) {
     return jsonResponse(405, { error: "method_not_allowed" });
   } catch (error) {
     context?.error?.("Streakly state function failed", error);
-    return jsonResponse(500, { error: "server_error" });
+    return jsonResponse(500, { error: "server_error", reason: describeFailure(error) });
   }
 }
 
