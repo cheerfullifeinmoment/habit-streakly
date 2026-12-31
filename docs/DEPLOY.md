@@ -1,82 +1,91 @@
-# Streakly 部署指南
+# Streakly 部署指南（Azure Portal 手工版）
 
-部署由 **GitHub Actions → Azure Static Web Apps** 直接完成，本地开发机不需要登录 Azure，也不保存任何 Azure 凭据。
+部署由 **GitHub Actions → Azure Static Web Apps** 自动完成；本地不需要登录 Azure，也不需要运行 Cloud Shell 脚本。
 
-只有首次创建 Azure 资源（Storage Account、Static Web App、部署令牌）需要做一次，推荐在浏览器里的 **Azure Cloud Shell** 完成。
+首次只在 Azure Portal 做三件事：
 
-## 前置条件
+1. 创建 Storage Account 与私有容器
+2. 创建 Static Web App 并关联 GitHub 仓库（Portal 会自动生成 GitHub Actions YAML 和部署 Secret）
+3. 给 Static Web App 添加环境变量，并邀请 `owner`
 
-- GitHub 仓库：`cheerfullifeinmoment/habit-streakly`，代码已推送到 `main`。
-- Azure 资源组：`rg-habit-streakly`（已创建）。
-- 一个用于登录 Streakly 的 Microsoft 账户（将被授予 `owner` 角色）。
+## 一、创建 Storage Account
 
-## 第 1 步：在 Azure Cloud Shell 创建资源
+在 Azure Portal 打开资源组 `rg-habit-streakly` → **Create → Storage account**：
 
-打开 <https://shell.azure.com>，选择 **Bash**，运行：
+- **Resource group**：`rg-habit-streakly`
+- **Storage account name**：全局唯一的小写字母/数字，3–24 位，例如 `streakly06a1b2c3`
+- **Region**：与资源组一致即可
+- **Performance**：Standard
+- **Redundancy**：LRS
+- **Require secure transfer for REST API operations**：Enabled
+- **Minimum TLS version**：TLS 1.2
+- **Allow Blob anonymous access**：Disabled
 
-```bash
-git clone https://github.com/cheerfullifeinmoment/habit-streakly.git
-cd habit-streakly
-OWNER_EMAIL="你的Microsoft账户邮箱" bash scripts/provision-azure.sh
-```
+创建后进入该 Storage Account：
 
-如果暂时不想自动邀请 owner，可以省略 `OWNER_EMAIL=...`，脚本结束时会打印邀请命令。
+1. 打开 **Data storage → Containers → + Container**
+   - Name：`habit-streakly`
+   - Anonymous access level：**Private (no anonymous access)**
+2. 打开 **Security + networking → Access keys → Show keys**，复制其中一个 **Connection string**（稍后填入 Static Web App 环境变量，不要提交到 Git）。
 
-脚本会：
+## 二、创建 Static Web App 并关联 GitHub
 
-1. 在 `rg-habit-streakly` 创建一个私有 Storage Account（HTTPS only、TLS 1.2、禁止匿名 Blob 访问）和私有容器 `habit-streakly`。
-2. 创建 Free 档 Azure Static Web App。
-3. 给 Static Web App 设置 Functions 环境变量：
-   - `HABIT_STREAKLY_STORAGE_CONNECTION`
-   - `HABIT_STREAKLY_STORAGE_CONTAINER=habit-streakly`
-   - `HABIT_STREAKLY_STORAGE_PREFIX=prod`
-4. 输出 Static Web App 地址与部署令牌。
+在资源组 `rg-habit-streakly` → **Create → Static Web App**：
 
-默认 Static Web App 区域是 `westus2`，可用 `LOCATION=eastasia` 等方式覆盖。
+- **Name**：例如 `habit-streakly`
+- **Plan type**：Free
+- **Region**：推荐 `West US 2`（或其他支持 Static Web Apps 的区域）
+- **Deployment source**：**GitHub**
+- 点击授权并登录 GitHub，然后选择：
+  - Organization：`cheerfullifeinmoment`
+  - Repository：`habit-streakly`
+  - Branch：`main`
+- **Build presets**：Custom
+- **App location**：`/`
+- **API location**：`api`
+- **Output location**：`dist`
 
-> 也可以不用脚本，在 Azure Portal 手动创建同样两个资源，再把上面三个环境变量加到 Static Web App 的 Application settings / Environment variables 中。
+完成创建后，Azure 会向仓库提交一份自己的 workflow YAML（文件名通常是 `azure-static-web-apps-xxxx.yml`），并在 GitHub 仓库自动创建对应的 Actions Secret。仓库里已有的旧通用 workflow 已经删除，避免重复部署。
 
-## 第 2 步：配置 GitHub Actions
+> 创建完成后告诉我，我会拉取最新代码、检查 Portal 生成的 YAML 的 app/api/output 路径是否正确，必要时修改并推送。
 
-打开 GitHub 仓库：
+## 三、给 Static Web App 添加环境变量
 
-**Settings → Secrets and variables → Actions → New repository secret**
+打开刚创建的 Static Web App → **Settings → Environment variables**（不同 Portal 版本可能显示为 **Configuration → Application settings**）→ 添加：
 
-- Name：`AZURE_STATIC_WEB_APPS_API_TOKEN`
-- Value：Cloud Shell 脚本输出的部署令牌
+| Name | Value |
+| --- | --- |
+| `HABIT_STREAKLY_STORAGE_CONNECTION` | 第一步复制的 Storage Account Connection string |
+| `HABIT_STREAKLY_STORAGE_CONTAINER` | `habit-streakly` |
+| `HABIT_STREAKLY_STORAGE_PREFIX` | `prod` |
 
-工作流文件已经存在：`.github/workflows/azure-static-web-apps.yml`。
+不要添加 `HABIT_STREAKLY_DEV_AUTH_BYPASS`（它只用于本地开发，Azure 上也不会生效）。
 
-然后打开仓库的 **Actions** 页面，找到 `Azure Static Web Apps CI/CD` 工作流最近一次运行，点击 **Re-run all jobs**；或者再向 `main` 推送一个提交即可触发自动部署。
+保存后重新运行 GitHub Actions 工作流（或向 `main` 推送一个提交）让 API 使用新配置。
 
-工作流会：
+## 四、邀请 owner 账户
 
-1. 安装前端依赖并构建 `dist/`
-2. 安装 `api/` 依赖并上传 Azure Functions
-3. 部署到 Static Web App
+部署完成后打开 Static Web App → **Role management → Invite**：
 
-## 第 3 步：验证登录与权限
+- Role：`owner`
+- Identity provider：Microsoft Entra ID（AAD）
+- 输入要登录 Streakly 的 Microsoft 账户邮箱/用户详情
 
-部署成功后，打开脚本输出的 `https://<default-hostname>`：
+保存后打开 Static Web App 的 URL，使用该账户登录；若不是 owner，会显示无权访问页。
 
-1. 页面会跳转到 `/auth/login.html`。
-2. 使用已邀请的 Microsoft 账户登录。
-3. 若是 owner，进入 Streakly；若不是，显示无权访问页。
+## 五、验证
 
-如果第 1 步没有设置 `OWNER_EMAIL`，在 Azure Portal 中打开 Static Web App → **Role management → Invite**，角色选择 `owner`，输入 Microsoft 账户邮箱；或运行脚本结尾打印的 `az staticwebapp users invite ...` 命令。
+1. 打开 Static Web App 的 **Overview → URL**，页面应显示 Streakly（中文界面字标为“打卡”）。
+2. 新建习惯并打卡，顶部同步状态应变为“已同步”。
+3. 在 Storage Account 的容器 `habit-streakly` 中应出现：
+   - `prod/users/<sha256>/state.json`
+4. 再次修改数据后会出现自动备份：
+   - `prod/backups/users/<sha256>/state-<UTC时间>-<随机后缀>.json`
 
-## 第 4 步：验证部署结果
+## 如果 Portal 没有自动生成 YAML
 
-- `https://<default-hostname>` 可正常打开 Streakly（中文品牌显示“打卡”）。
-- 新建习惯并打卡，页面顶部同步状态变为“已同步”。
-- Azure Portal → Storage Account → Container `habit-streakly` 中出现：
-  - `prod/users/<sha256>/state.json`
-- 再修改一次数据，出现自动备份：
-  - `prod/backups/users/<sha256>/state-<UTC时间>-<随机后缀>.json`
+如果创建 Static Web App 时没有选择 GitHub，或者 Portal 没有提交 workflow，告诉我即可；我会按仓库实际情况添加部署 YAML，并指导你在 GitHub 里添加部署令牌 Secret：
 
-## 常见问题
-
-- **工作流失败 `azure_static_web_apps_api_token` / 401**：确认 GitHub Secret 名称严格为 `AZURE_STATIC_WEB_APPS_API_TOKEN`，且值是当前 Static Web App 的部署令牌。
-- **API 报 500 / 无法写 Blob**：确认 Static Web App 的 Application settings 中有三个 `HABIT_STREAKLY_*` 变量，且 Storage Account 连接字符串有效。
-- **页面提示无可访问权限**：说明已登录但不是 `owner`，按第 3 步邀请该账户。
-- **工作流没有触发**：确认推送到 `main`，或直接在 Actions 页面手动重新运行。
+- 在 Static Web App → **Overview → Manage deployment token** 复制令牌
+- GitHub 仓库 → **Settings → Secrets and variables → Actions → New repository secret**
+- Name 使用 YAML 中引用的 Secret 名称（默认 `AZURE_STATIC_WEB_APPS_API_TOKEN`）
