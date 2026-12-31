@@ -2,6 +2,7 @@ import { Archive, ArrowLeft, MoreHorizontal, Pencil, Trash2 } from "lucide-react
 import { useEffect, useMemo, useRef, useState } from "react";
 import { diffDays } from "../domain/dates";
 import { evaluateHabit } from "../domain/evaluate";
+import { calculateCompletionRate, calculateHabitStrength } from "../domain/metrics";
 import { useCheckInActions } from "../hooks/useCheckInActions";
 import { useHabits } from "../hooks/useHabits";
 import { useI18n } from "../i18n/useI18n";
@@ -92,6 +93,8 @@ export function HabitDetail({ habitId, onBack, onEdit, onDeleted, onAnnounce }: 
     { key: "best", label: t("detail.stats.bestStreak"), value: evaluation.bestStreak },
     { key: "cycles", label: t("detail.stats.cyclesCompleted"), value: evaluation.cyclesCompleted },
   ];
+  const strength = calculateHabitStrength(habit, checkIns, today);
+  const completion = calculateCompletionRate(habit, checkIns, today);
 
   const handleCheckInToday = () => {
     if (!todayCanCheckIn) return;
@@ -213,6 +216,59 @@ export function HabitDetail({ habitId, onBack, onEdit, onDeleted, onAnnounce }: 
           </div>
         ))}
       </div>
+
+      <section className="mt-4" aria-labelledby="habit-metrics-title">
+        <h2 id="habit-metrics-title" className="eyebrow">
+          {t("detail.metricsTitle")}
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="surface-card p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-medium text-muted">{t("detail.stats.strength")}</p>
+              <p className="font-serif text-2xl font-semibold leading-none tabular-nums text-ink">
+                {strength}
+                <span className="text-xs font-medium text-muted">/100</span>
+              </p>
+            </div>
+            <div
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-line"
+              role="progressbar"
+              aria-label={t("detail.stats.strength")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={strength}
+            >
+              <div className="h-full rounded-full bg-accent" style={{ width: `${strength}%` }} />
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">{t("detail.strengthHelp")}</p>
+          </div>
+
+          <div className="surface-card p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-medium text-muted">{t("detail.stats.completionRate")}</p>
+              <p className="font-serif text-2xl font-semibold leading-none tabular-nums text-ink">
+                {completion.percent === null ? "—" : `${completion.percent}%`}
+              </p>
+            </div>
+            <div
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-line"
+              role="progressbar"
+              aria-label={t("detail.stats.completionRate")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={completion.percent ?? 0}
+            >
+              <div
+                className="h-full rounded-full bg-accent"
+                style={{ width: `${completion.percent ?? 0}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              {t("detail.completionHelp", { completed: completion.completed, judged: completion.judged })}
+            </p>
+          </div>
+        </div>
+      </section>
 
       {upcoming && (
         <section className="surface-card mt-6 p-5" aria-labelledby="upcoming-start-title">

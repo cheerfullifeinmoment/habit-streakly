@@ -87,6 +87,7 @@ describe("Today page workflow", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     expect(screen.getByRole("heading", { name: "To check in" })).toBeInTheDocument();
+    expect(screen.getByText("Filled dot = checked in · Hollow dot = not checked in")).toBeInTheDocument();
     expect(screen.getByText("Read 20 minutes")).toBeInTheDocument();
     expect(screen.getByText("Every day")).toBeInTheDocument();
     expect(screen.getByText("1 habit still to check in today")).toBeInTheDocument();
@@ -236,12 +237,20 @@ describe("Habit detail, history and recalculation", () => {
     render(<App />);
 
     expect(screen.getByText(/2 days in a row/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Last 14 days: 2 days checked in, 12 days not checked in" }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Open details for Read" }));
 
     expect(screen.getByRole("heading", { level: 1, name: "Read" })).toBeInTheDocument();
     expect(within(statCard("Current streak")).getByText("2")).toBeInTheDocument();
     expect(within(statCard("Best streak")).getByText("2")).toBeInTheDocument();
     expect(within(statCard("Cycles completed")).getByText("2")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Habit strength" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Cycle completion rate" })).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
     expect(screen.getByText("Today · not checked in")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Check in Read today" }));

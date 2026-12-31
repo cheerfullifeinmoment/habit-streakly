@@ -17,7 +17,7 @@ interface TodayViewProps {
 }
 
 export function TodayView({ onOpenHabit, onNewHabit, onOpenSettings }: TodayViewProps) {
-  const { habits, state, today } = useHabits();
+  const { habits, checkIns, state, today } = useHabits();
   const { t, language } = useI18n();
   const { checkIn } = useCheckInActions();
   const groups = useMemo(() => selectTodayGroups(state, today), [state, today]);
@@ -104,6 +104,9 @@ export function TodayView({ onOpenHabit, onNewHabit, onOpenSettings }: TodayView
             {formatTodayHeading(today, language)}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">{progressText}</p>
+          {hasActiveHabits && (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted">{t("today.dotLegend")}</p>
+          )}
         </div>
         {hasActiveHabits && (
           <button type="button" onClick={onNewHabit} className="btn-primary">
@@ -134,6 +137,8 @@ export function TodayView({ onOpenHabit, onNewHabit, onOpenSettings }: TodayView
                     <HabitCard
                       key={evaluation.habit.id}
                       evaluation={evaluation}
+                      checkIns={checkIns}
+                      today={today}
                       onOpen={onOpenHabit}
                       onCheckIn={handleCheckIn}
                       stamping={recentlyStampedId === evaluation.habit.id}

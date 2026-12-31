@@ -2,13 +2,16 @@ import { Check, Circle, Clock } from "lucide-react";
 import type { HabitEvaluation } from "../domain/evaluate";
 import { getNextPeriodStart } from "../domain/periods";
 import { useI18n } from "../i18n/useI18n";
-import type { ScheduleType } from "../types";
+import type { CheckIn, ScheduleType } from "../types";
 import { formatFullDate, formatShortDate, formatShortRange } from "../utils/dateFormat";
 import { formatSchedule, formatStreakBadge } from "../utils/scheduleText";
+import { DotTrail } from "./DotTrail";
 import { HabitIcon } from "./HabitIcon";
 
 interface HabitCardProps {
   evaluation: HabitEvaluation;
+  checkIns: readonly CheckIn[];
+  today: string;
   onOpen: (habitId: string) => void;
   onCheckIn: (habitId: string) => void;
   /** Briefly stamps the card right after a check-in. */
@@ -48,7 +51,7 @@ function progressText(evaluation: HabitEvaluation, t: ReturnType<typeof useI18n>
  * is an independent button. Group status is expressed with icon + text, never
  * color alone.
  */
-export function HabitCard({ evaluation, onOpen, onCheckIn, stamping = false }: HabitCardProps) {
+export function HabitCard({ evaluation, checkIns, today, onOpen, onCheckIn, stamping = false }: HabitCardProps) {
   const { t, language } = useI18n();
   const { habit } = evaluation;
   const current = evaluation.currentPeriod;
@@ -64,69 +67,70 @@ export function HabitCard({ evaluation, onOpen, onCheckIn, stamping = false }: H
 
   return (
     <article
-      className={[
-        "surface-card flex items-center gap-3 p-4 transition-colors",
-        stamping ? "stamp-in" : "",
-      ].join(" ")}
+      className={["surface-card p-4 transition-colors", stamping ? "stamp-in" : ""].join(" ")}
       data-habit-card={habit.id}
     >
-      <HabitIcon icon={habit.icon} color={habit.color} />
-      <button
-        type="button"
-        onClick={() => onOpen(habit.id)}
-        data-habit-open={habit.id}
-        aria-label={t("card.openAria", { name: habit.name })}
-        className="min-h-[44px] min-w-0 flex-1 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-      >
-        <span className="block break-words font-semibold leading-snug text-ink">{habit.name}</span>
-        <span className="mt-1 block text-xs leading-relaxed text-muted">{statusParts}</span>
-      </button>
+      <div className="flex items-center gap-3">
+        <HabitIcon icon={habit.icon} color={habit.color} />
+        <button
+          type="button"
+          onClick={() => onOpen(habit.id)}
+          data-habit-open={habit.id}
+          aria-label={t("card.openAria", { name: habit.name })}
+          className="min-h-[44px] min-w-0 flex-1 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        >
+          <span className="block break-words font-semibold leading-snug text-ink">{habit.name}</span>
+          <span className="mt-1 block text-xs leading-relaxed text-muted">{statusParts}</span>
+        </button>
 
-      {upcoming ? (
-        <button
-          type="button"
-          disabled
-          aria-label={t("card.upcomingAria", {
-            name: habit.name,
-            date: formatFullDate(habit.startDate, language),
-          })}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-xs font-semibold text-muted"
-        >
-          <Clock className="h-4 w-4" aria-hidden="true" />
-          {t("card.action.upcoming")}
-        </button>
-      ) : evaluation.doneToday ? (
-        <button
-          type="button"
-          disabled
-          aria-label={t("card.doneAria", { name: habit.name })}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 text-xs font-semibold text-accent-strong"
-        >
-          <Check className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} />
-          {t("card.action.done")}
-        </button>
-      ) : isCompleteGroup ? (
-        <button
-          type="button"
-          disabled
-          aria-label={t("card.completeAria", { name: habit.name })}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-xs font-semibold text-muted"
-        >
-          <Check className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} />
-          {t("card.action.complete")}
-        </button>
-      ) : (
-        <button
-          type="button"
-          data-habit-action={habit.id}
-          onClick={() => onCheckIn(habit.id)}
-          aria-label={t("card.checkInAria", { name: habit.name })}
-          className="btn-primary min-h-[44px] shrink-0 rounded-full px-3.5 py-2 text-xs"
-        >
-          <Circle className="h-4 w-4" aria-hidden="true" />
-          {t("card.action.checkIn")}
-        </button>
-      )}
+        {upcoming ? (
+          <button
+            type="button"
+            disabled
+            aria-label={t("card.upcomingAria", {
+              name: habit.name,
+              date: formatFullDate(habit.startDate, language),
+            })}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-xs font-semibold text-muted"
+          >
+            <Clock className="h-4 w-4" aria-hidden="true" />
+            {t("card.action.upcoming")}
+          </button>
+        ) : evaluation.doneToday ? (
+          <button
+            type="button"
+            disabled
+            aria-label={t("card.doneAria", { name: habit.name })}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 text-xs font-semibold text-accent-strong"
+          >
+            <Check className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} />
+            {t("card.action.done")}
+          </button>
+        ) : isCompleteGroup ? (
+          <button
+            type="button"
+            disabled
+            aria-label={t("card.completeAria", { name: habit.name })}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-xs font-semibold text-muted"
+          >
+            <Check className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} />
+            {t("card.action.complete")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            data-habit-action={habit.id}
+            onClick={() => onCheckIn(habit.id)}
+            aria-label={t("card.checkInAria", { name: habit.name })}
+            className="btn-primary min-h-[44px] shrink-0 rounded-full px-3.5 py-2 text-xs"
+          >
+            <Circle className="h-4 w-4" aria-hidden="true" />
+            {t("card.action.checkIn")}
+          </button>
+        )}
+      </div>
+
+      {!upcoming && <DotTrail habit={habit} checkIns={checkIns} today={today} />}
     </article>
   );
 }
