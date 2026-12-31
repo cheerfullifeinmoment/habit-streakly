@@ -159,7 +159,11 @@ export const en = {
   "habitDialog.startToday": "Starts today ({date})",
   "habitDialog.startsOn": "Starts on {date}",
   "habitDialog.startHelp": "Choose today or any future day.",
+  "habitDialog.startHelpEdit": "You can change it to any valid date, but not after your earliest check-in.",
+  "habitDialog.startHelpEditFree":
+    "You can change it to any valid date. A future date moves the habit back to Upcoming.",
   "habitDialog.startInvalid": "Start date can't be earlier than today.",
+  "habitDialog.startAfterCheckIn": "Start date can't be after your earliest check-in ({date}).",
   "habitDialog.submitAdd": "Start tracking",
   "habitDialog.submitEdit": "Save changes",
   "habitDialog.scheduleLocked":
@@ -486,7 +490,10 @@ export const zh: Record<TranslationKey, string> = {
   "habitDialog.startToday": "从今天开始（{date}）",
   "habitDialog.startsOn": "开始于 {date}",
   "habitDialog.startHelp": "可以选择今天或未来任意一天。",
+  "habitDialog.startHelpEdit": "可以修改为任意有效日期，但不能晚于已有打卡的最早日期。",
+  "habitDialog.startHelpEditFree": "可以修改为任意有效日期；设到未来会让习惯重新进入“即将开始”。",
   "habitDialog.startInvalid": "开始日期不能早于今天。",
+  "habitDialog.startAfterCheckIn": "开始日期不能晚于最早的打卡日期（{date}）。",
   "habitDialog.submitAdd": "开始打卡",
   "habitDialog.submitEdit": "保存更改",
   "habitDialog.scheduleLocked": "已有打卡记录，周期规则已锁定；可删除全部记录后修改，或归档后新建。",

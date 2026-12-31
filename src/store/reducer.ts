@@ -76,6 +76,17 @@ export function reducer(state: PersistedState, action: HabitAction): PersistedSt
 
       if (patch.name !== undefined && validateHabitName(patch.name) !== null) return state;
       if (patch.notes !== undefined && validateHabitNotes(patch.notes) !== null) return state;
+      if (patch.startDate !== undefined) {
+        if (!isValidDateString(patch.startDate)) return state;
+        const earliestCheckIn = state.checkIns
+          .filter((checkIn) => checkIn.habitId === id)
+          .reduce<string | null>(
+            (earliest, checkIn) => (earliest === null || checkIn.date < earliest ? checkIn.date : earliest),
+            null,
+          );
+        // Existing check-ins must stay on or after the new start date.
+        if (earliestCheckIn !== null && patch.startDate > earliestCheckIn) return state;
+      }
       if (patch.icon !== undefined && !isHabitIcon(patch.icon)) return state;
       if (patch.color !== undefined && !isHabitColor(patch.color)) return state;
       if (patch.schedule !== undefined && !isScheduleValid(patch.schedule)) return state;
@@ -91,6 +102,7 @@ export function reducer(state: PersistedState, action: HabitAction): PersistedSt
             if (normalizedNotes) updated.notes = normalizedNotes;
             else delete updated.notes;
           }
+          if (patch.startDate !== undefined) updated.startDate = patch.startDate;
           if (patch.icon !== undefined) updated.icon = patch.icon;
           if (patch.color !== undefined) updated.color = patch.color;
           // Period rules are locked while any check-in exists.

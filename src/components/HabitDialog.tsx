@@ -24,6 +24,8 @@ import { Sheet } from "./Sheet";
 interface HabitDialogProps {
   initialHabit?: Habit | null;
   hasCheckIns: boolean;
+  /** Earliest check-in date for the edited habit, if any. */
+  earliestCheckInDate?: string | null;
   today: string;
   onClose: () => void;
   onSubmit: (draft: HabitDraft) => void;
@@ -72,7 +74,14 @@ const FREQUENCY_OPTIONS: { id: ScheduleType; labelKey: "habitDialog.frequency.da
   { id: "interval", labelKey: "habitDialog.frequency.interval" },
 ];
 
-export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmit }: HabitDialogProps) {
+export function HabitDialog({
+  initialHabit,
+  hasCheckIns,
+  earliestCheckInDate = null,
+  today,
+  onClose,
+  onSubmit,
+}: HabitDialogProps) {
   const { t, language } = useI18n();
   const editing = Boolean(initialHabit);
   const scheduleLocked = editing && hasCheckIns;
@@ -108,7 +117,11 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
   const notesError = validateHabitNotes(notes);
   const showNameError = touched && nameError !== null;
   const showNotesError = notesError !== null;
-  const startDateInvalid = !isValidDateString(startDate) || startDate < today;
+  const startDateAfterCheckIns = Boolean(
+    editing && earliestCheckInDate && startDate > earliestCheckInDate,
+  );
+  const startDateInvalid =
+    !isValidDateString(startDate) || (!editing && startDate < today) || startDateAfterCheckIns;
   const previewStartDate = startDateInvalid ? today : startDate;
   const submitDisabled = nameError !== null || notesError !== null || startDateInvalid;
 
@@ -160,7 +173,7 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
       icon,
       color,
       schedule,
-      startDate: editing ? (initialHabit?.startDate ?? startDate) : startDate,
+      startDate,
     });
   };
 
@@ -359,39 +372,37 @@ export function HabitDialog({ initialHabit, hasCheckIns, today, onClose, onSubmi
         </div>
 
         <div className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
-          {!editing ? (
-            <>
-              <label htmlFor="habit-start-date" className="block text-xs font-medium text-muted">
-                {t("habitDialog.startLabel")}
-              </label>
-              <input
-                id="habit-start-date"
-                type="date"
-                min={today}
-                value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
-                aria-invalid={startDateInvalid}
-                aria-describedby="habit-start-help"
-                className="mt-2 min-h-[44px] w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
-              />
-              <p id="habit-start-help" className="mt-1.5 text-xs leading-relaxed text-muted">
-                {t("habitDialog.startHelp")}
-              </p>
-              {startDateInvalid && (
-                <p role="alert" className="mt-1 text-xs font-medium text-accent">
-                  {t("habitDialog.startInvalid")}
-                </p>
-              )}
-            </>
-          ) : (
-            <>
-              <span className="block text-xs font-medium text-muted">{t("habitDialog.startLabel")}</span>
-              <span className="mt-1 block text-ink">
-                {t("habitDialog.startsOn", {
-                  date: formatFullDate(initialHabit?.startDate ?? today, language),
-                })}
-              </span>
-            </>
+          <label htmlFor="habit-start-date" className="block text-xs font-medium text-muted">
+            {t("habitDialog.startLabel")}
+          </label>
+          <input
+            id="habit-start-date"
+            type="date"
+            min={editing ? undefined : today}
+            max={editing && earliestCheckInDate ? earliestCheckInDate : undefined}
+            value={startDate}
+            onChange={(event) => setStartDate(event.target.value)}
+            aria-invalid={startDateInvalid}
+            aria-describedby="habit-start-help"
+            className="mt-2 min-h-[44px] w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
+          />
+          <p id="habit-start-help" className="mt-1.5 text-xs leading-relaxed text-muted">
+            {t(
+              editing
+                ? earliestCheckInDate
+                  ? "habitDialog.startHelpEdit"
+                  : "habitDialog.startHelpEditFree"
+                : "habitDialog.startHelp",
+            )}
+          </p>
+          {startDateInvalid && (
+            <p role="alert" className="mt-1 text-xs font-medium text-accent">
+              {startDateAfterCheckIns && earliestCheckInDate
+                ? t("habitDialog.startAfterCheckIn", {
+                    date: formatFullDate(earliestCheckInDate, language),
+                  })
+                : t("habitDialog.startInvalid")}
+            </p>
           )}
         </div>
 

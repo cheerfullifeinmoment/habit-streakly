@@ -307,6 +307,34 @@ describe("Habit detail, history and recalculation", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Read daily" })).toBeInTheDocument();
   });
 
+  it("saves edits on a habit created before today and lets the start date change up to the earliest check-in", async () => {
+    const user = userEvent.setup();
+    const today = todayLocal();
+    const start = addDays(today, -1);
+    seedState(makeState([habit({ startDate: start })], [checkIn({ date: start })]));
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "Open details for Read" }));
+    await user.click(screen.getByRole("button", { name: "Edit habit" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Save changes" })).toBeEnabled();
+
+    const dateInput = within(dialog).getByLabelText("Start date");
+    expect(dateInput).toHaveValue(start);
+
+    fireEvent.change(dateInput, { target: { value: today } });
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(/can't be after your earliest check-in/);
+    expect(within(dialog).getByRole("button", { name: "Save changes" })).toBeDisabled();
+
+    const earlier = addDays(start, -3);
+    fireEvent.change(dateInput, { target: { value: earlier } });
+    expect(within(dialog).getByRole("button", { name: "Save changes" })).toBeEnabled();
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(readStoredState().habits[0].startDate).toBe(earlier);
+  });
+
   it("archives to read-only, hides from Today, opens from settings and permanently deletes", async () => {
     const user = userEvent.setup();
     const today = todayLocal();

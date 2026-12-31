@@ -209,6 +209,39 @@ describe("habit lifecycle", () => {
     expect(reducer(state, { type: "UPDATE_HABIT", payload: { id: "missing", patch: { name: "X" } } })).toEqual(state);
   });
 
+  it("updates startDate as long as existing check-ins remain on or after it", () => {
+    const withCheckIns = stateWith([baseHabit], [
+      { id: "c1", habitId: "habit-1", date: "2026-12-29", createdAt: "x" },
+      { id: "c2", habitId: "habit-1", date: "2026-12-30", createdAt: "x" },
+    ]);
+    const earlier = reducer(withCheckIns, {
+      type: "UPDATE_HABIT",
+      payload: { id: "habit-1", patch: { startDate: "2026-12-27" } },
+    });
+    expect(earlier.habits[0].startDate).toBe("2026-12-27");
+
+    // 2026-12-30 is later than the earliest check-in (2026-12-29), so it must be rejected.
+    expect(
+      reducer(withCheckIns, {
+        type: "UPDATE_HABIT",
+        payload: { id: "habit-1", patch: { startDate: "2026-12-30" } },
+      }),
+    ).toEqual(withCheckIns);
+    expect(
+      reducer(withCheckIns, {
+        type: "UPDATE_HABIT",
+        payload: { id: "habit-1", patch: { startDate: "2026-02-30" } },
+      }),
+    ).toEqual(withCheckIns);
+
+    const noCheckIns = stateWith([baseHabit]);
+    const future = reducer(noCheckIns, {
+      type: "UPDATE_HABIT",
+      payload: { id: "habit-1", patch: { startDate: "2027-01-10" } },
+    });
+    expect(future.habits[0].startDate).toBe("2027-01-10");
+  });
+
   it("archives once with the archive date and never unarchives", () => {
     const state = stateWith([baseHabit]);
     const archived = reducer(state, { type: "ARCHIVE_HABIT", payload: { id: "habit-1", today: "2026-12-30" } });

@@ -118,6 +118,7 @@ export interface HabitPatch {
   name?: string;
   /** Empty string clears the notes. */
   notes?: string;
+  startDate?: string;
   icon?: HabitIcon;
   color?: HabitColor;
   schedule?: Schedule;

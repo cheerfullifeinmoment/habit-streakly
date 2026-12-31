@@ -78,6 +78,7 @@ function AppShell() {
           patch: {
             name: draft.name,
             notes: draft.notes ?? "",
+            startDate: draft.startDate,
             icon: draft.icon,
             color: draft.color,
             schedule: draft.schedule,
@@ -99,6 +100,14 @@ function AppShell() {
   const editingHasCheckIns = editingHabit
     ? checkIns.some((checkIn) => checkIn.habitId === editingHabit.id)
     : false;
+  const editingEarliestCheckIn = editingHabit
+    ? checkIns
+        .filter((checkIn) => checkIn.habitId === editingHabit.id)
+        .reduce<string | null>(
+          (earliest, checkIn) => (earliest === null || checkIn.date < earliest ? checkIn.date : earliest),
+          null,
+        )
+    : null;
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-paper text-ink transition-colors">
@@ -138,6 +147,7 @@ function AppShell() {
           key={dialog.habitId ?? "new"}
           initialHabit={editingHabit}
           hasCheckIns={editingHasCheckIns}
+          earliestCheckInDate={editingEarliestCheckIn}
           today={today}
           onClose={closeDialog}
           onSubmit={submitHabit}
