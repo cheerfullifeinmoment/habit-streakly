@@ -1,4 +1,4 @@
-import { Check, Circle, Clock } from "lucide-react";
+import { Check, Circle, Clock, Flame } from "lucide-react";
 import type { HabitEvaluation } from "../domain/evaluate";
 import { getNextPeriodStart } from "../domain/periods";
 import { useI18n } from "../i18n/useI18n";
@@ -63,7 +63,7 @@ export function HabitCard({ evaluation, checkIns, today, onOpen, onCheckIn, stam
     evaluation.currentStreak > 0
       ? formatStreakBadge(habit.schedule.type, evaluation.currentStreak, t)
       : null;
-  const statusParts = [frequency, progress, streak].filter(Boolean).join(" · ");
+  const baseStatus = [frequency, progress].filter(Boolean).join(" · ");
 
   return (
     <article
@@ -80,7 +80,18 @@ export function HabitCard({ evaluation, checkIns, today, onOpen, onCheckIn, stam
           className="min-h-[44px] min-w-0 flex-1 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           <span className="block break-words font-semibold leading-snug text-ink">{habit.name}</span>
-          <span className="mt-1 block text-xs leading-relaxed text-muted">{statusParts}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-relaxed text-muted">
+            <span>{baseStatus}</span>
+            {streak && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 font-medium text-ink/70">
+                  <Flame className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                  {streak}
+                </span>
+              </>
+            )}
+          </span>
         </button>
 
         {upcoming ? (
@@ -130,7 +141,9 @@ export function HabitCard({ evaluation, checkIns, today, onOpen, onCheckIn, stam
         )}
       </div>
 
-      {!upcoming && <DotTrail habit={habit} checkIns={checkIns} today={today} />}
+      {!upcoming && (
+        <DotTrail habit={habit} checkIns={checkIns} today={today} onOpen={() => onOpen(habit.id)} />
+      )}
     </article>
   );
 }

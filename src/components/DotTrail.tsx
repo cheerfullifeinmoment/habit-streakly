@@ -1,3 +1,4 @@
+import { History } from "lucide-react";
 import { calculateHabitStrength } from "../domain/metrics";
 import { addDays } from "../domain/dates";
 import { useI18n } from "../i18n/useI18n";
@@ -8,6 +9,7 @@ interface DotTrailProps {
   habit: Habit;
   checkIns: readonly CheckIn[];
   today: string;
+  onOpen?: () => void;
 }
 
 const TRAIL_DAYS = 14;
@@ -17,7 +19,7 @@ const TRAIL_DAYS = 14;
  * days without a check-in. Checked days use the habit's own color so the trail
  * still reads as "this habit" inside every card.
  */
-export function DotTrail({ habit, checkIns, today }: DotTrailProps) {
+export function DotTrail({ habit, checkIns, today, onOpen }: DotTrailProps) {
   const { t, language } = useI18n();
   const dates = Array.from({ length: TRAIL_DAYS }, (_, index) => addDays(today, index - (TRAIL_DAYS - 1)));
   const checkedDates = new Set(
@@ -31,8 +33,21 @@ export function DotTrail({ habit, checkIns, today }: DotTrailProps) {
     <div className="mt-3 border-t border-line pt-3">
       <div className="flex items-center justify-between gap-3 text-[11px] leading-none text-muted">
         <span>{t("card.recent14")}</span>
-        <span aria-label={t("card.strengthAria", { score: strength })}>
-          {t("card.strength", { score: strength })}
+        <span className="flex items-center gap-2">
+          <span aria-label={t("card.strengthAria", { score: strength })}>
+            {t("card.strength", { score: strength })}
+          </span>
+          {onOpen && (
+            <button
+              type="button"
+              onClick={onOpen}
+              aria-label={t("card.historyAria", { name: habit.name })}
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line bg-paper px-3 text-[11px] font-medium text-ink transition hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("card.history")}
+            </button>
+          )}
         </span>
       </div>
       <div

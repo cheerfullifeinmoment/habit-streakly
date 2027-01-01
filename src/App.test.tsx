@@ -87,6 +87,7 @@ describe("Today page workflow", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     expect(screen.getByRole("heading", { name: "To check in" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View history for Read 20 minutes" })).toBeInTheDocument();
     expect(screen.getByText("Filled dot = checked in · Hollow dot = not checked in")).toBeInTheDocument();
     expect(screen.getByText("Read 20 minutes")).toBeInTheDocument();
     expect(screen.getByText("Every day")).toBeInTheDocument();
@@ -222,6 +223,41 @@ describe("Today page workflow", () => {
     await user.click(within(editDialog).getByRole("button", { name: "Save changes" }));
     expect(screen.getByText("Bring the 50mm lens")).toBeInTheDocument();
     expect(readStoredState().habits[0].notes).toBe("Bring the 50mm lens");
+  });
+
+  it("shows today's progress hero, history buttons and Today / All habits / Archived tabs", async () => {
+    const user = userEvent.setup();
+    const today = todayLocal();
+    seedState(
+      makeState([
+        habit({ id: "one", name: "Active One", startDate: today }),
+        habit({ id: "two", name: "Active Two", startDate: today, icon: "dumbbell" }),
+        habit({
+          id: "archived-one",
+          name: "Archived Habit",
+          startDate: today,
+          status: "archived",
+          archivedOn: today,
+        }),
+      ]),
+    );
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: "Today's progress" })).toBeInTheDocument();
+    expect(screen.getByText("0 of 2 habits completed")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View history for Active One" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "To check in" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /All habits/ }));
+    expect(screen.queryByRole("heading", { name: "To check in" })).not.toBeInTheDocument();
+    expect(screen.getByText("Active One")).toBeInTheDocument();
+    expect(screen.getByText("Active Two")).toBeInTheDocument();
+    expect(screen.queryByText("Archived Habit")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Archived/ }));
+    expect(screen.getByText("Archived Habit")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open archived habit Archived Habit" })).toBeInTheDocument();
+    expect(screen.queryByText("Active One")).not.toBeInTheDocument();
   });
 });
 
